@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
-import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord1
-import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord2
 import com.alexrdclement.mediaplayground.database.fakes.FakeSimpleAlbum1
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
 import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
@@ -27,6 +25,7 @@ class SimpleAlbumDaoTest {
     private lateinit var imageAssetDao: ImageAssetDao
     private lateinit var simpleAlbumDao: SimpleAlbumDao
     private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var mediaItemDao: MediaItemDao
 
     @Before
     fun create() {
@@ -42,6 +41,7 @@ class SimpleAlbumDaoTest {
         imageAssetDao = db.imageAssetDao()
         simpleAlbumDao = db.simpleAlbumDao()
         mediaAssetDao = db.mediaAssetDao()
+        mediaItemDao = db.mediaItemDao()
     }
 
     @After
@@ -50,6 +50,7 @@ class SimpleAlbumDaoTest {
     }
 
     private suspend fun insertSimpleAlbum(simpleAlbum: SimpleAlbum) {
+        mediaItemDao.insert(simpleAlbum.mediaItem)
         mediaCollectionDao.insert(simpleAlbum.mediaCollection)
         albumDao.insert(simpleAlbum.album)
         for (artists in simpleAlbum.artists) {
@@ -62,8 +63,9 @@ class SimpleAlbumDaoTest {
             )
         }
         albumArtistDao.insert(*albumArtist.toTypedArray())
-        mediaAssetDao.insert(FakeImageAssetRecord1, FakeImageAssetRecord2)
         for (images in simpleAlbum.images) {
+            mediaItemDao.insert(images.mediaItem)
+            mediaAssetDao.insert(images.mediaAsset)
             imageAssetDao.insert(images.imageAsset)
             mediaItemImageDao.insert(
                 MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = images.imageAsset.id),
@@ -77,7 +79,7 @@ class SimpleAlbumDaoTest {
         insertSimpleAlbum(simpleAlbum)
 
         val result = simpleAlbumDao.getAlbumByTitleAndArtistId(
-            title = simpleAlbum.mediaCollection.title,
+            title = simpleAlbum.mediaItem.title,
             artistId = simpleAlbum.artists.first().id,
         )
 
@@ -99,7 +101,7 @@ class SimpleAlbumDaoTest {
         insertSimpleAlbum(simpleAlbum)
 
         val result = simpleAlbumDao.getAlbumByTitleAndArtistId(
-            title = simpleAlbum.mediaCollection.title,
+            title = simpleAlbum.mediaItem.title,
             artistId = "nonexistent",
         )
         assertNull(result)

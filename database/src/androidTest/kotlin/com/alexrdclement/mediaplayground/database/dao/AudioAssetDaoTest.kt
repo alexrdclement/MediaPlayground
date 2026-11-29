@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset2
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord2
 import com.alexrdclement.mediaplayground.database.model.CompleteAudioAsset
@@ -23,6 +25,7 @@ class AudioAssetDaoTest {
     private lateinit var db: MediaPlaygroundDatabase
     private lateinit var audioAssetDao: AudioAssetDao
     private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var mediaItemDao: MediaItemDao
 
     @Before
     fun create() {
@@ -32,6 +35,7 @@ class AudioAssetDaoTest {
             .build()
         audioAssetDao = db.audioAssetDao()
         mediaAssetDao = db.mediaAssetDao()
+        mediaItemDao = db.mediaItemDao()
     }
 
     @After
@@ -49,13 +53,20 @@ class AudioAssetDaoTest {
 
     @Test
     fun getAudioAsset_returnsInserted() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
         audioAssetDao.insert(FakeAudioAsset1)
 
         val result = audioAssetDao.getAudioAsset(FakeAudioAsset1.id)
 
         assertCompleteAudioAssetEquals(
-            CompleteAudioAsset(audioAsset = FakeAudioAsset1, mediaAsset = FakeMediaAssetRecord1),
+            CompleteAudioAsset(
+                audioAsset = FakeAudioAsset1,
+                mediaItem = FakeAudioAssetMediaItem1,
+                mediaAsset = FakeMediaAssetRecord1,
+                artists = emptyList(),
+                images = emptyList(),
+            ),
             result,
         )
     }
@@ -68,13 +79,20 @@ class AudioAssetDaoTest {
 
     @Test
     fun getAudioAssetFlow_emitsInserted() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
         audioAssetDao.insert(FakeAudioAsset1)
 
         val result = audioAssetDao.getAudioAssetFlow(FakeAudioAsset1.id).first()
 
         assertCompleteAudioAssetEquals(
-            CompleteAudioAsset(audioAsset = FakeAudioAsset1, mediaAsset = FakeMediaAssetRecord1),
+            CompleteAudioAsset(
+                audioAsset = FakeAudioAsset1,
+                mediaItem = FakeAudioAssetMediaItem1,
+                mediaAsset = FakeMediaAssetRecord1,
+                artists = emptyList(),
+                images = emptyList(),
+            ),
             result,
         )
     }
@@ -87,7 +105,9 @@ class AudioAssetDaoTest {
 
     @Test
     fun getAudioAssetCountFlow_incrementsOnInsert() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
+        mediaItemDao.insert(FakeAudioAssetMediaItem2)
         mediaAssetDao.insert(FakeMediaAssetRecord2)
         audioAssetDao.insert(FakeAudioAsset1)
         audioAssetDao.insert(FakeAudioAsset2)
@@ -98,6 +118,7 @@ class AudioAssetDaoTest {
 
     @Test
     fun delete_removesEntity() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
         audioAssetDao.insert(FakeAudioAsset1)
 
@@ -108,19 +129,27 @@ class AudioAssetDaoTest {
 
     @Test
     fun insert_ignoresExisting() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
         audioAssetDao.insert(FakeAudioAsset1)
         audioAssetDao.insert(FakeAudioAsset1.copy(durationUs = 999L))
 
         val result = audioAssetDao.getAudioAsset(FakeAudioAsset1.id)
         assertCompleteAudioAssetEquals(
-            CompleteAudioAsset(audioAsset = FakeAudioAsset1, mediaAsset = FakeMediaAssetRecord1),
+            CompleteAudioAsset(
+                audioAsset = FakeAudioAsset1,
+                mediaItem = FakeAudioAssetMediaItem1,
+                mediaAsset = FakeMediaAssetRecord1,
+                artists = emptyList(),
+                images = emptyList(),
+            ),
             result,
         )
     }
 
     @Test
     fun update_updatesAudioAsset() = runTest {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1)
         mediaAssetDao.insert(FakeMediaAssetRecord1)
         audioAssetDao.insert(FakeAudioAsset1)
 

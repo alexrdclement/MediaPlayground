@@ -32,6 +32,8 @@ class CompleteAudioAlbumDaoTest {
     private lateinit var trackClipDao: TrackClipDao
     private lateinit var completeAlbumDao: CompleteAlbumDao
     private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var mediaItemDao: MediaItemDao
+    private lateinit var audioClipDao: AudioClipDao
 
     @Before
     fun create() {
@@ -52,6 +54,8 @@ class CompleteAudioAlbumDaoTest {
         trackClipDao = db.trackClipDao()
         completeAlbumDao = db.completeAlbumDao()
         mediaAssetDao = db.mediaAssetDao()
+        mediaItemDao = db.mediaItemDao()
+        audioClipDao = db.audioClipDao()
     }
 
     @After
@@ -61,6 +65,7 @@ class CompleteAudioAlbumDaoTest {
 
     private suspend fun insertCompleteAlbum(completeAlbum: CompleteAlbum) {
         val simpleAlbum = completeAlbum.simpleAlbum
+        mediaItemDao.insert(simpleAlbum.mediaItem)
         mediaCollectionDao.insert(simpleAlbum.mediaCollection)
         albumDao.insert(simpleAlbum.album)
         artistDao.insert(*simpleAlbum.artists.toTypedArray())
@@ -69,6 +74,7 @@ class CompleteAudioAlbumDaoTest {
         }
         albumArtistDao.insert(*albumArtists.toTypedArray())
         for (completeImage in simpleAlbum.images) {
+            mediaItemDao.insert(completeImage.mediaItem)
             mediaAssetDao.insert(completeImage.mediaAsset)
             imageAssetDao.insert(completeImage.imageAsset)
             mediaItemImageDao.insert(
@@ -76,14 +82,19 @@ class CompleteAudioAlbumDaoTest {
             )
         }
         for (completeTrack in completeAlbum.tracks) {
+            mediaItemDao.insert(completeTrack.mediaItem)
+            mediaCollectionDao.insert(completeTrack.mediaCollection)
             trackDao.insert(completeTrack.track)
             for (albumRef in completeTrack.albumRefs) {
                 albumTrackDao.insert(albumRef.albumTrackCrossRef)
             }
             for (completeTrackClip in completeTrack.clips) {
-                mediaAssetDao.insert(completeTrackClip.completeAudioClip.mediaAsset)
-                audioAssetDao.insert(completeTrackClip.completeAudioClip.audioAsset)
-                clipDao.insert(completeTrackClip.completeAudioClip.clip)
+                val completeAudioClip = completeTrackClip.completeAudioClip
+                mediaItemDao.insert(completeAudioClip.assetMediaItem, completeAudioClip.clipMediaItem)
+                mediaAssetDao.insert(completeAudioClip.mediaAsset)
+                audioAssetDao.insert(completeAudioClip.audioAsset)
+                clipDao.insert(completeAudioClip.clip)
+                audioClipDao.insert(completeAudioClip.audioClip)
                 trackClipDao.insert(
                     TrackClipCrossRef(
                         id = completeTrackClip.trackClipCrossRef.id,

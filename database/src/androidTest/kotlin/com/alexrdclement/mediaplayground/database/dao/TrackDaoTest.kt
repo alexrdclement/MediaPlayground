@@ -13,6 +13,7 @@ import com.alexrdclement.mediaplayground.database.fakes.FakeTrack2
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrack3
 import com.alexrdclement.mediaplayground.database.model.AlbumTrackCrossRef
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -37,6 +38,7 @@ class TrackDaoTest {
         db = Room
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
+        runBlocking { db.insertFakeParents() }
         albumDao = db.albumDao()
         albumTrackDao = db.albumTrackDao()
         completeAlbumDao = db.completeAlbumDao()

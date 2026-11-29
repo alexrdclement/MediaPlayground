@@ -5,17 +5,27 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum1
+import com.alexrdclement.mediaplayground.database.fakes.FakeAlbumMediaItem1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset2
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip1
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip2
+import com.alexrdclement.mediaplayground.database.fakes.FakeClipMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeClipMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrack1
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrack2
+import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaCollection1
+import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaCollection2
+import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaItem2
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Instant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -32,6 +42,7 @@ class TrackClipDaoTest {
     private lateinit var trackClipDao: TrackClipDao
     private lateinit var mediaAssetDao: MediaAssetDao
     private lateinit var mediaCollectionDao: MediaCollectionDao
+    private lateinit var mediaItemDao: MediaItemDao
 
     @Before
     fun create() {
@@ -46,6 +57,7 @@ class TrackClipDaoTest {
         trackClipDao = db.trackClipDao()
         mediaAssetDao = db.mediaAssetDao()
         mediaCollectionDao = db.mediaCollectionDao()
+        mediaItemDao = db.mediaItemDao()
     }
 
     @After
@@ -54,24 +66,42 @@ class TrackClipDaoTest {
     }
 
     private suspend fun insertPrerequisites() {
+        mediaItemDao.insert(
+            FakeAlbumMediaItem1,
+            FakeTrackMediaItem1,
+            FakeTrackMediaItem2,
+            FakeAudioAssetMediaItem1,
+            FakeAudioAssetMediaItem2,
+            FakeClipMediaItem1,
+            FakeClipMediaItem2,
+        )
         mediaCollectionDao.insert(FakeMediaCollection1)
         albumDao.insert(FakeAlbum1)
         mediaAssetDao.insert(FakeMediaAssetRecord1, FakeMediaAssetRecord2)
         audioAssetDao.insert(FakeAudioAsset1, FakeAudioAsset2)
         clipDao.insert(FakeClip1, FakeClip2)
+        mediaCollectionDao.insert(FakeTrackMediaCollection1)
+        mediaCollectionDao.insert(FakeTrackMediaCollection2)
         trackDao.insert(FakeTrack1, FakeTrack2)
     }
+
+    private fun trackClip(
+        trackId: String,
+        clipId: String,
+        startSampleInTrack: Long = 0L,
+    ) = TrackClipCrossRef(
+        id = "$trackId-$clipId",
+        trackId = trackId,
+        clipId = clipId,
+        startSampleInTrack = startSampleInTrack,
+        createdAt = Instant.fromEpochMilliseconds(0),
+        modifiedAt = Instant.fromEpochMilliseconds(0),
+    )
 
     @Test
     fun getClipIdsForTrack_returnsInserted() = runTest {
         insertPrerequisites()
-        trackClipDao.insert(
-            TrackClipCrossRef(
-                trackId = FakeTrack1.id,
-                clipId = FakeClip1.id,
-                startSampleInTrack = 0L,
-            ),
-        )
+        trackClipDao.insert(trackClip(trackId = FakeTrack1.id, clipId = FakeClip1.id))
 
         val result = trackClipDao.getClipIdsForTrack(FakeTrack1.id)
 
@@ -88,8 +118,8 @@ class TrackClipDaoTest {
     fun getClipIdsForTrack_returnsOnlyClipsForRequestedTrack() = runTest {
         insertPrerequisites()
         trackClipDao.insert(
-            TrackClipCrossRef(trackId = FakeTrack1.id, clipId = FakeClip1.id, startSampleInTrack = 0L),
-            TrackClipCrossRef(trackId = FakeTrack2.id, clipId = FakeClip2.id, startSampleInTrack = 0L),
+            trackClip(trackId = FakeTrack1.id, clipId = FakeClip1.id),
+            trackClip(trackId = FakeTrack2.id, clipId = FakeClip2.id),
         )
 
         val result = trackClipDao.getClipIdsForTrack(FakeTrack1.id)
@@ -100,11 +130,7 @@ class TrackClipDaoTest {
     @Test
     fun insert_ignoresExisting() = runTest {
         insertPrerequisites()
-        val crossRef = TrackClipCrossRef(
-            trackId = FakeTrack1.id,
-            clipId = FakeClip1.id,
-            startSampleInTrack = 0L,
-        )
+        val crossRef = trackClip(trackId = FakeTrack1.id, clipId = FakeClip1.id)
         trackClipDao.insert(crossRef)
         trackClipDao.insert(crossRef.copy(startSampleInTrack = 100L))
 

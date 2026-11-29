@@ -6,8 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum2
+import com.alexrdclement.mediaplayground.database.fakes.FakeAlbumMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeAlbumMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection2
+import com.alexrdclement.mediaplayground.database.model.MediaCollectionType
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -20,6 +23,7 @@ class MediaCollectionDaoTest {
 
     private lateinit var db: MediaPlaygroundDatabase
     private lateinit var mediaCollectionDao: MediaCollectionDao
+    private lateinit var mediaItemDao: MediaItemDao
     private lateinit var albumDao: AlbumDao
 
     @Before
@@ -29,6 +33,7 @@ class MediaCollectionDaoTest {
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
         mediaCollectionDao = db.mediaCollectionDao()
+        mediaItemDao = db.mediaItemDao()
         albumDao = db.albumDao()
     }
 
@@ -39,6 +44,7 @@ class MediaCollectionDaoTest {
 
     @Test
     fun getMediaCollection_returnsInserted() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
         mediaCollectionDao.insert(FakeMediaCollection1)
 
         val result = mediaCollectionDao.getMediaCollection(FakeMediaCollection1.id)
@@ -54,8 +60,9 @@ class MediaCollectionDaoTest {
 
     @Test
     fun insert_ignoresExisting() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
         mediaCollectionDao.insert(FakeMediaCollection1)
-        mediaCollectionDao.insert(FakeMediaCollection1.copy(title = "Updated Title"))
+        mediaCollectionDao.insert(FakeMediaCollection1.copy(mediaCollectionType = MediaCollectionType.TRACK))
 
         val result = mediaCollectionDao.getMediaCollection(FakeMediaCollection1.id)
         assertMediaCollectionEquals(FakeMediaCollection1, result)
@@ -63,17 +70,19 @@ class MediaCollectionDaoTest {
 
     @Test
     fun update_updatesMediaCollection() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
         mediaCollectionDao.insert(FakeMediaCollection1)
 
-        mediaCollectionDao.update(FakeMediaCollection1.copy(title = "Updated Title"))
+        mediaCollectionDao.update(FakeMediaCollection1.copy(mediaCollectionType = MediaCollectionType.TRACK))
 
         val result = mediaCollectionDao.getMediaCollection(FakeMediaCollection1.id)
         assertNotNull(result)
-        assertEquals("Updated Title", result.title)
+        assertEquals(MediaCollectionType.TRACK, result.mediaCollectionType)
     }
 
     @Test
     fun delete_removesEntity() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
         mediaCollectionDao.insert(FakeMediaCollection1)
 
         mediaCollectionDao.delete(FakeMediaCollection1.id)
@@ -83,6 +92,7 @@ class MediaCollectionDaoTest {
 
     @Test
     fun delete_cascadesToAlbum() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
         mediaCollectionDao.insert(FakeMediaCollection1)
         albumDao.insert(FakeAlbum1)
 
@@ -93,6 +103,7 @@ class MediaCollectionDaoTest {
 
     @Test
     fun delete_onlyCascadesToOwnAlbum() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1, FakeAlbumMediaItem2)
         mediaCollectionDao.insert(FakeMediaCollection1)
         mediaCollectionDao.insert(FakeMediaCollection2)
         albumDao.insert(FakeAlbum1)
@@ -102,5 +113,15 @@ class MediaCollectionDaoTest {
 
         assertNull(albumDao.getAlbum(FakeAlbum1.id))
         assertNotNull(albumDao.getAlbum(FakeAlbum2.id))
+    }
+
+    @Test
+    fun deleteMediaItem_cascadesToMediaCollection() = runTest {
+        mediaItemDao.insert(FakeAlbumMediaItem1)
+        mediaCollectionDao.insert(FakeMediaCollection1)
+
+        mediaItemDao.delete(FakeAlbumMediaItem1.id)
+
+        assertNull(mediaCollectionDao.getMediaCollection(FakeMediaCollection1.id))
     }
 }

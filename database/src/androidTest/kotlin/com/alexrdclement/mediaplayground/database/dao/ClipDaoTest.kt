@@ -6,8 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset2
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAssetMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip1
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip2
+import com.alexrdclement.mediaplayground.database.fakes.FakeClipMediaItem1
+import com.alexrdclement.mediaplayground.database.fakes.FakeClipMediaItem2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord2
 import com.alexrdclement.mediaplayground.database.model.Clip
@@ -26,6 +30,7 @@ class ClipDaoTest {
     private lateinit var audioAssetDao: AudioAssetDao
     private lateinit var clipDao: ClipDao
     private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var mediaItemDao: MediaItemDao
 
     @Before
     fun create() {
@@ -36,11 +41,19 @@ class ClipDaoTest {
         audioAssetDao = db.audioAssetDao()
         clipDao = db.clipDao()
         mediaAssetDao = db.mediaAssetDao()
+        mediaItemDao = db.mediaItemDao()
     }
 
     @After
     fun cleanup() {
         db.close()
+    }
+
+    private suspend fun insertAssets() {
+        mediaItemDao.insert(FakeAudioAssetMediaItem1, FakeAudioAssetMediaItem2)
+        mediaAssetDao.insert(FakeMediaAssetRecord1, FakeMediaAssetRecord2)
+        audioAssetDao.insert(FakeAudioAsset1, FakeAudioAsset2)
+        mediaItemDao.insert(FakeClipMediaItem1, FakeClipMediaItem2)
     }
 
     private fun assertClipEquals(
@@ -53,8 +66,7 @@ class ClipDaoTest {
 
     @Test
     fun getClip_returnsInserted() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1)
-        audioAssetDao.insert(FakeAudioAsset1)
+        insertAssets()
         clipDao.insert(FakeClip1)
 
         val result = clipDao.getClip(FakeClip1.id)
@@ -70,8 +82,7 @@ class ClipDaoTest {
 
     @Test
     fun getClipFlow_emitsInserted() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1)
-        audioAssetDao.insert(FakeAudioAsset1)
+        insertAssets()
         clipDao.insert(FakeClip1)
 
         val result = clipDao.getClipFlow(FakeClip1.id).first()
@@ -87,8 +98,7 @@ class ClipDaoTest {
 
     @Test
     fun getClipCountFlow_incrementsOnInsert() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1, FakeMediaAssetRecord2)
-        audioAssetDao.insert(FakeAudioAsset1, FakeAudioAsset2)
+        insertAssets()
         clipDao.insert(FakeClip1, FakeClip2)
 
         val count = clipDao.getClipCountFlow().first()
@@ -97,8 +107,7 @@ class ClipDaoTest {
 
     @Test
     fun delete_removesClip() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1)
-        audioAssetDao.insert(FakeAudioAsset1)
+        insertAssets()
         clipDao.insert(FakeClip1)
 
         clipDao.delete(FakeClip1.id)
@@ -108,10 +117,9 @@ class ClipDaoTest {
 
     @Test
     fun insert_ignoresExisting() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1)
-        audioAssetDao.insert(FakeAudioAsset1)
+        insertAssets()
         clipDao.insert(FakeClip1)
-        clipDao.insert(FakeClip1.copy(title = "Updated Title"))
+        clipDao.insert(FakeClip1.copy(assetId = FakeAudioAsset2.id))
 
         val result = clipDao.getClip(FakeClip1.id)
         assertClipEquals(FakeClip1, result)
@@ -119,14 +127,23 @@ class ClipDaoTest {
 
     @Test
     fun update_updatesClip() = runTest {
-        mediaAssetDao.insert(FakeMediaAssetRecord1)
-        audioAssetDao.insert(FakeAudioAsset1)
+        insertAssets()
         clipDao.insert(FakeClip1)
 
-        clipDao.update(FakeClip1.copy(title = "Updated Title"))
+        clipDao.update(FakeClip1.copy(assetId = FakeAudioAsset2.id))
 
         val result = clipDao.getClip(FakeClip1.id)
         assertNotNull(result)
-        assertEquals("Updated Title", result.title)
+        assertEquals(FakeAudioAsset2.id, result.assetId)
+    }
+
+    @Test
+    fun getClipIdsByAssetId_returnsClipsForAsset() = runTest {
+        insertAssets()
+        clipDao.insert(FakeClip1, FakeClip2)
+
+        val result = clipDao.getClipIdsByAssetId(FakeAudioAsset1.id)
+
+        assertEquals(listOf(FakeClip1.id), result)
     }
 }

@@ -18,6 +18,7 @@ import com.alexrdclement.mediaplayground.database.model.CompleteImageAsset
 import com.alexrdclement.mediaplayground.database.model.ImageAsset
 import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -42,6 +43,7 @@ class ImageAssetDaoTest {
         db = Room
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
+        runBlocking { db.insertFakeParents() }
         albumDao = db.albumDao()
         mediaItemImageDao = db.mediaItemImageDao()
         imageAssetDao = db.imageAssetDao()

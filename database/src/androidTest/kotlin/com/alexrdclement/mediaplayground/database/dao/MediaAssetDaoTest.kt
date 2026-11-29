@@ -12,6 +12,7 @@ import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.model.MediaAssetSyncStateEntity
 import com.alexrdclement.mediaplayground.media.model.MediaAssetSyncState
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -35,6 +36,7 @@ class MediaAssetDaoTest {
         db = Room
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
+        runBlocking { db.insertFakeParents() }
         mediaAssetDao = db.mediaAssetDao()
         audioAssetDao = db.audioAssetDao()
         imageAssetDao = db.imageAssetDao()

@@ -13,6 +13,7 @@ import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord2
 import com.alexrdclement.mediaplayground.database.model.CompleteAudioClip
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -28,6 +29,7 @@ class CompleteAudioClipDaoTest {
     private lateinit var clipDao: ClipDao
     private lateinit var completeAudioClipDao: CompleteAudioClipDao
     private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var audioClipDao: AudioClipDao
 
     @Before
     fun create() {
@@ -35,10 +37,12 @@ class CompleteAudioClipDaoTest {
         db = Room
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
+        runBlocking { db.insertFakeParents() }
         audioAssetDao = db.audioAssetDao()
         clipDao = db.clipDao()
         completeAudioClipDao = db.completeAudioClipDao()
         mediaAssetDao = db.mediaAssetDao()
+        audioClipDao = db.audioClipDao()
     }
 
     @After
@@ -60,6 +64,7 @@ class CompleteAudioClipDaoTest {
         mediaAssetDao.insert(completeAudioClip.mediaAsset)
         audioAssetDao.insert(completeAudioClip.audioAsset)
         clipDao.insert(completeAudioClip.clip)
+        audioClipDao.insert(completeAudioClip.audioClip)
     }
 
     @Test
