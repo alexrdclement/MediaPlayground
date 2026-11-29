@@ -22,6 +22,6 @@ data class AudioAsset(
     override val title: String get() = metadata.title ?: uri.toUriString().substringAfterLast('/')
     override val isPlayable: Boolean get() = true
     override val duration: TimeUnit get() = metadata.durationUs?.let { durationUs ->
-        TimeUnit.Samples(durationUs * metadata.sampleRate / 1_000_000L, metadata.sampleRate)
-    } ?: TimeUnit.Samples(0L, metadata.sampleRate)
+        TimeUnit.Samples(samples = durationUs * metadata.sampleRate / 1_000_000L, sampleRate = metadata.sampleRate)
+    } ?: TimeUnit.Samples(samples = 0L, sampleRate = metadata.sampleRate)
 }

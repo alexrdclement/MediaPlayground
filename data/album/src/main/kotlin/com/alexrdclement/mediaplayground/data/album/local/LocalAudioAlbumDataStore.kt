@@ -84,8 +84,9 @@ class LocalAudioAlbumDataStore @Inject constructor(
         albumId: AlbumId,
         imageIds: Set<ImageId>,
     ) = databaseTransactionRunner.run {
-        val crossRefs = imageIds.map { MediaItemImageCrossRef(albumId.value, it.value) }.toTypedArray()
-        mediaItemImageDao.insert(*crossRefs)
+        imageIds.forEach { imageId ->
+            mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = albumId.value, imageAssetId = imageId.value))
+        }
     }
 
     suspend fun updateAlbumTitle(
@@ -114,6 +115,6 @@ class LocalAudioAlbumDataStore @Inject constructor(
         id: AlbumId,
         policy: DeleteAlbumPolicy = DeleteAlbumPolicy(),
     ) = databaseTransactionRunner.run {
-        deleteAlbum(id.value, policy)
+        deleteAlbum(id = id.value, policy = policy)
     }
 }

@@ -33,7 +33,7 @@ class ImageRepositoryImpl @Inject constructor(
     override suspend fun updateImageNotes(
         id: ImageId,
         notes: String?,
-    ) = localImageDataStore.updateImageNotes(id, notes)
+    ) = localImageDataStore.updateImageNotes(imageId = id, notes = notes)
 
     override suspend fun delete(id: ImageId) = localImageDataStore.delete(id)
 }

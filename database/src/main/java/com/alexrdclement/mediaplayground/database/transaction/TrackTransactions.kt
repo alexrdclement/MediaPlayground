@@ -32,16 +32,16 @@ suspend fun insertTrack(
     clips: List<ClipData>,
     trackClipCrossRefs: List<TrackClipCrossRef>,
 ) = with(scope) {
-    for ((clipMediaItem, clip, audioClip, assetMediaItem, mediaAsset, audioAsset, artistIds, imageIds) in clips) {
+    for (clipData in clips) {
         insertClip(
-            clipMediaItem = clipMediaItem,
-            clip = clip,
-            audioClip = audioClip,
-            assetMediaItem = assetMediaItem,
-            mediaAsset = mediaAsset,
-            audioAsset = audioAsset,
-            artistIds = artistIds,
-            imageIds = imageIds,
+            clipMediaItem = clipData.clipMediaItem,
+            clip = clipData.clip,
+            audioClip = clipData.audioClip,
+            assetMediaItem = clipData.assetMediaItem,
+            mediaAsset = clipData.mediaAsset,
+            audioAsset = clipData.audioAsset,
+            artistIds = clipData.artistIds,
+            imageIds = clipData.imageIds,
         )
     }
     mediaItemDao.insert(mediaItem)
@@ -87,6 +87,6 @@ suspend fun deleteTrack(
     scope.mediaCollectionDao.delete(id)
     scope.mediaItemDao.delete(id)
     for (clipId in orphanedClipIds) {
-        deleteClip(clipId, policy.clipPolicy)
+        deleteClip(id = clipId, policy = policy.clipPolicy)
     }
 }

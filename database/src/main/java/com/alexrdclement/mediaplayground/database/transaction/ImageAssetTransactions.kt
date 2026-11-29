@@ -10,13 +10,15 @@ suspend fun insertImageAsset(
     mediaAsset: MediaAsset,
     image: ImageAsset,
 ) {
-    insertMediaAsset(mediaItem, mediaAsset)
+    insertMediaAsset(mediaItem = mediaItem, mediaAsset = mediaAsset)
     scope.imageAssetDao.insert(image)
 }
 
 context(scope: DatabaseTransactionScope)
-suspend fun insertImageAssets(vararg imageAssets: Triple<MediaItem, MediaAsset, ImageAsset>) {
-    imageAssets.forEach { (mediaItem, mediaAsset, image) -> insertImageAsset(mediaItem, mediaAsset, image) }
+suspend fun insertImageAssets(imageAssets: List<Triple<MediaItem, MediaAsset, ImageAsset>>) {
+    imageAssets.forEach { (mediaItem, mediaAsset, image) ->
+        insertImageAsset(mediaItem = mediaItem, mediaAsset = mediaAsset, image = image)
+    }
 }
 
 context(scope: DatabaseTransactionScope)

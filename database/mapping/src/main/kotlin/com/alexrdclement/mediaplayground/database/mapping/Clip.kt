@@ -49,14 +49,18 @@ fun ClipEntity.toAudioClip(
         id = ClipId(id),
         title = mediaItem.title,
         mediaAsset = audioAsset,
-        assetOffset = TimeUnit.Samples(audioClipEntity.startSampleInAsset, sampleRate),
-        duration = TimeUnit.Samples(audioClipEntity.durationSamples, sampleRate),
+        assetOffset = TimeUnit.Samples(samples = audioClipEntity.startSampleInAsset, sampleRate = sampleRate),
+        duration = TimeUnit.Samples(samples = audioClipEntity.durationSamples, sampleRate = sampleRate),
         createdAt = mediaItem.createdAt,
         modifiedAt = mediaItem.modifiedAt,
     )
 }
 
-fun CompleteAudioClipEntity.toAudioClip(): DomainAudioClip = clip.toAudioClip(clipMediaItem, audioClip, toAudioAsset())
+fun CompleteAudioClipEntity.toAudioClip(): DomainAudioClip = clip.toAudioClip(
+    mediaItem = clipMediaItem,
+    audioClipEntity = audioClip,
+    audioAsset = toAudioAsset(),
+)
 
 fun CompleteAudioClipEntity.toAudioAsset(): DomainAudioAsset = CompleteAudioAsset(
     audioAsset = audioAsset,
@@ -73,11 +77,11 @@ private fun CompleteTrackClipEntity.toTrackClip(audioAsset: DomainAudioAsset): T
     return TrackClip(
         id = TrackClipId(trackClipCrossRef.id),
         clip = completeAudioClip.clip.toAudioClip(
-            completeAudioClip.clipMediaItem,
-            completeAudioClip.audioClip,
-            audioAsset,
+            mediaItem = completeAudioClip.clipMediaItem,
+            audioClipEntity = completeAudioClip.audioClip,
+            audioAsset = audioAsset,
         ),
-        trackOffset = TimeUnit.Samples(trackClipCrossRef.startSampleInTrack, sampleRate),
+        trackOffset = TimeUnit.Samples(samples = trackClipCrossRef.startSampleInTrack, sampleRate = sampleRate),
         createdAt = trackClipCrossRef.createdAt,
         modifiedAt = trackClipCrossRef.modifiedAt,
     )

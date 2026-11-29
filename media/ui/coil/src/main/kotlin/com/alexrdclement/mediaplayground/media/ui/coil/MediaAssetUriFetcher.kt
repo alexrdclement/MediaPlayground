@@ -35,6 +35,6 @@ class MediaAssetUriFetcher(
             data: MediaAssetUri,
             options: Options,
             imageLoader: ImageLoader,
-        ): Fetcher = MediaAssetUriFetcher(data, pathProvider)
+        ): Fetcher = MediaAssetUriFetcher(uri = data, pathProvider = pathProvider)
     }
 }

@@ -19,7 +19,13 @@ suspend fun insertClip(
     artistIds: Set<String> = emptySet(),
     imageIds: Set<String> = emptySet(),
 ) {
-    insertAudioAsset(assetMediaItem, mediaAsset, audioAsset, artistIds, imageIds)
+    insertAudioAsset(
+        mediaItem = assetMediaItem,
+        mediaAsset = mediaAsset,
+        audioAsset = audioAsset,
+        artistIds = artistIds,
+        imageIds = imageIds,
+    )
     scope.mediaItemDao.insert(clipMediaItem)
     scope.clipDao.insert(clip)
     scope.audioClipDao.insert(audioClip)

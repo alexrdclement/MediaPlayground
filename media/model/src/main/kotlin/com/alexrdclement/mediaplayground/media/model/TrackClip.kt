@@ -24,4 +24,4 @@ data class TrackClip<T : TimeUnit>(
 
 fun <T : TimeUnit> Iterable<TrackClip<T>>.duration(): TimeUnit = maxByOrNull { it.trackOffset.toKotlinDuration() }
     ?.let { it.trackOffset + it.clip.duration }
-    ?: TimeUnit.Samples(0L, DefaultSampleRate)
+    ?: TimeUnit.Samples(samples = 0L, sampleRate = DefaultSampleRate)

@@ -72,7 +72,7 @@ class FakeCompleteTrackDao(
                         mediaItem = albumMediaItem,
                         mediaCollection = mediaCollection,
                         artists = artists.filter { artist ->
-                            albumArtists.contains(AlbumArtistCrossRef(crossRef.albumId, artist.id))
+                            albumArtists.contains(AlbumArtistCrossRef(albumId = crossRef.albumId, artistId = artist.id))
                         },
                         images = images,
                     ),

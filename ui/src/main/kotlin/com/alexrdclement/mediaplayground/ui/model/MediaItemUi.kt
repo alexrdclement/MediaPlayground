@@ -20,8 +20,8 @@ data class MediaItemUi(
             return MediaItemUi(
                 mediaItem = mediaItem,
                 subtitle = when (mediaItem) {
-                    is AudioItem -> mediaItem.artists.joinToString { it.name ?: "" }
-                    is AudioCollection<*> -> mediaItem.artists.joinToString { it.name ?: "" }
+                    is AudioItem -> mediaItem.artists.joinToString { it.name.orEmpty() }
+                    is AudioCollection<*> -> mediaItem.artists.joinToString { it.name.orEmpty() }
                     else -> ""
                 },
                 isLoaded = mediaItem.id == loadedMediaItem?.id,

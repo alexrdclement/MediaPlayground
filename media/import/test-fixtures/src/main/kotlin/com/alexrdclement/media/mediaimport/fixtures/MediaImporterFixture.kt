@@ -78,7 +78,6 @@ class MediaImporterFixture(
             audioAssetStore = audioAssetStore,
             mediaAssetStore = mediaAssetStore,
             syncStateStore = syncStateStore,
-            mediaMetadataRetriever = mediaMetadataRetriever,
             artistImporter = artistImporter,
             albumImporter = albumImporter,
             albumMediaStore = albumMediaStore,

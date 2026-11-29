@@ -16,7 +16,7 @@ internal suspend fun <T, E> MediaAssetSyncStateStore.runTracked(
     transactionRunner: MediaStoreTransactionRunner,
     block: suspend MediaStoreTransactionScope.() -> Result<T, E>,
 ): Result<T, E> {
-    upsert(id, MediaAssetSyncState.Syncing)
+    upsert(id = id, syncState = MediaAssetSyncState.Syncing)
     var finalState = MediaAssetSyncState.Failed
     return try {
         val result = transactionRunner.run(block)
@@ -24,7 +24,7 @@ internal suspend fun <T, E> MediaAssetSyncStateStore.runTracked(
         result
     } finally {
         withContext(NonCancellable) {
-            upsert(id, finalState)
+            upsert(id = id, syncState = finalState)
         }
     }
 }
@@ -36,5 +36,5 @@ internal suspend fun <T, E> MediaAssetSyncStateStore.runTrackedImport(
     block: suspend MediaStoreTransactionScope.() -> Result<T, E>,
 ): Result<T, E> {
     mediaAssetStore.put(asset)
-    return runTracked(asset.id, transactionRunner, block)
+    return runTracked(id = asset.id, transactionRunner = transactionRunner, block = block)
 }

@@ -4,12 +4,13 @@ import android.net.Uri
 import com.alexrdclement.mediaplayground.media.mediaimport.factory.makeAudioAsset
 import com.alexrdclement.mediaplayground.media.mediaimport.mapper.toMediaImportError
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
+import com.alexrdclement.mediaplayground.media.mediaimport.util.catchingUnknownImportErrors
 import com.alexrdclement.mediaplayground.media.mediaimport.util.runTrackedImport
 import com.alexrdclement.mediaplayground.media.mediaimport.util.sha256
-import com.alexrdclement.mediaplayground.media.metadata.MediaMetadataRetriever
 import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.AudioAsset
 import com.alexrdclement.mediaplayground.media.model.AudioAssetId
+import com.alexrdclement.mediaplayground.media.model.Image
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.media.model.MediaAssetOriginUri
 import com.alexrdclement.mediaplayground.media.model.MediaAssetSyncState
@@ -31,8 +32,8 @@ import com.alexrdclement.mediaplayground.model.result.successOrNull
 import dev.zacsweers.metro.Inject
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -42,7 +43,6 @@ class AudioAssetImporterImpl(
     private val audioAssetStore: AudioAssetStore,
     private val mediaAssetStore: MediaAssetStore,
     private val syncStateStore: MediaAssetSyncStateStore,
-    private val mediaMetadataRetriever: MediaMetadataRetriever,
     private val artistImporter: ArtistImporterImpl,
     private val albumImporter: AlbumImporterImpl,
     private val albumMediaStore: AlbumMediaStore,
@@ -51,12 +51,13 @@ class AudioAssetImporterImpl(
     private val imageImporter: ImageImporterImpl,
     private val transactionRunner: MediaStoreTransactionRunner,
     private val contentUriReader: ContentUriReader,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AudioAssetImporter {
 
     override suspend fun import(
         uri: Uri,
         metadata: MediaMetadata.Audio,
-    ): Result<MediaAssetImportResult.Audio, MediaImportError> = withContext(Dispatchers.IO) {
+    ): Result<MediaAssetImportResult.Audio, MediaImportError> = withContext(ioDispatcher) {
         val copyResult = copyFiles(
             uri = uri,
             mediaMetadata = metadata,
@@ -92,33 +93,12 @@ class AudioAssetImporterImpl(
     internal suspend fun copyFiles(
         uri: Uri,
         mediaMetadata: MediaMetadata.Audio,
-    ): Result<AudioCopyResult, MediaImportError> = withContext(Dispatchers.IO) {
-        val albumAndTrackArtist: Pair<SimpleAlbum, Artist> = transactionRunner.run {
-            val albumArtist = artistImporter.importTransaction(
-                metadata = mediaMetadata,
-            ).guardSuccess { return@run Result.Failure(it) }
-            val album = albumImporter.importSimpleAlbum(
-                metadata = mediaMetadata,
-                artist = albumArtist,
-            ).guardSuccess { return@run Result.Failure(it) }
-            val trackArtist = artistImporter.importTransaction(
-                metadata = mediaMetadata.copy(albumArtistName = null),
-            ).guardSuccess { return@run Result.Failure(it) }
-            Result.Success<Pair<SimpleAlbum, Artist>, MediaImportError>(Pair(album, trackArtist))
-        }.guardSuccess { return@withContext Result.Failure(it) }
-        val simpleAlbum = albumAndTrackArtist.first
-        val trackArtist = albumAndTrackArtist.second
+    ): Result<AudioCopyResult, MediaImportError> = withContext(ioDispatcher) {
+        val (simpleAlbum, trackArtist) = importAlbumAndTrackArtist(mediaMetadata = mediaMetadata)
+            .guardSuccess { return@withContext Result.Failure(it) }
+        val embeddedImage = copyEmbeddedImage(mediaMetadata = mediaMetadata, simpleAlbum = simpleAlbum)
 
-        val embeddedImage = mediaMetadata.embeddedPicture?.let { embeddedPicture ->
-            val imageId = ImageId(embeddedPicture.sha256())
-            imageImporter.copyBitmap(
-                byteArray = embeddedPicture,
-                uri = MediaAssetUri.Album(albumId = simpleAlbum.id, fileName = "${imageId.value}.png"),
-                imageId = imageId,
-            ).successOrNull()
-        }
-
-        try {
+        catchingUnknownImportErrors {
             val bytes = contentUriReader.readBytes(uri)
                 .guardSuccess { return@withContext Result.Failure(it.toMediaImportError()) }
             val id = AudioAssetId(bytes.sha256())
@@ -137,21 +117,14 @@ class AudioAssetImporterImpl(
                 images = images,
             )
 
-            if (SystemFileSystem.exists(destination)) {
-                return@withContext Result.Success(
-                    AudioCopyResult(
-                        path = destination,
-                        id = id,
-                        simpleAlbum = simpleAlbum,
-                        audioAsset = audioAsset,
-                    ),
-                )
+            val path = if (SystemFileSystem.exists(destination)) {
+                destination
+            } else {
+                fileWriter.write(
+                    byteArray = bytes,
+                    destination = destination,
+                ).guardSuccess { return@withContext Result.Failure(it.toMediaImportError()) }
             }
-
-            val path = fileWriter.write(
-                byteArray = bytes,
-                destination = destination,
-            ).guardSuccess { return@withContext Result.Failure(it.toMediaImportError()) }
 
             Result.Success(
                 AudioCopyResult(
@@ -161,10 +134,39 @@ class AudioAssetImporterImpl(
                     audioAsset = audioAsset,
                 ),
             )
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
+    }
+
+    /**
+     * Finds or creates the album (under its album artist) and the track's own artist.
+     */
+    private suspend fun importAlbumAndTrackArtist(
+        mediaMetadata: MediaMetadata.Audio,
+    ): Result<Pair<SimpleAlbum, Artist>, MediaImportError> = transactionRunner.run {
+        val albumArtist = artistImporter.importTransaction(
+            metadata = mediaMetadata,
+        ).guardSuccess { return@run Result.Failure(it) }
+        val album = albumImporter.importSimpleAlbum(
+            metadata = mediaMetadata,
+            artist = albumArtist,
+        ).guardSuccess { return@run Result.Failure(it) }
+        val trackArtist = artistImporter.importTransaction(
+            metadata = mediaMetadata.copy(albumArtistName = null),
+        ).guardSuccess { return@run Result.Failure(it) }
+        Result.Success(Pair(album, trackArtist))
+    }
+
+    private suspend fun copyEmbeddedImage(
+        mediaMetadata: MediaMetadata.Audio,
+        simpleAlbum: SimpleAlbum,
+    ): Image? {
+        val embeddedPicture = mediaMetadata.embeddedPicture ?: return null
+        val imageId = ImageId(embeddedPicture.sha256())
+        return imageImporter.copyBitmap(
+            byteArray = embeddedPicture,
+            uri = MediaAssetUri.Album(albumId = simpleAlbum.id, fileName = "${imageId.value}.png"),
+            imageId = imageId,
+        ).successOrNull()
     }
 
     context(scope: MediaStoreTransactionScope)
@@ -177,14 +179,14 @@ class AudioAssetImporterImpl(
         if (existing == null) {
             imageImporter.importImagesTransaction(audioAsset.images.toSet())
             audioAsset.images.forEach { image ->
-                syncStateStore.upsert(image.id, MediaAssetSyncState.Synced)
+                syncStateStore.upsert(id = image.id, syncState = MediaAssetSyncState.Synced)
             }
             audioAssetStore.put(audioAsset)
         }
 
         val albumId = (audioAsset.uri as? MediaAssetUri.Album)?.albumId
         if (albumId != null && audioAsset.images.isNotEmpty()) {
-            albumMediaStore.addImagesToAlbum(albumId, audioAsset.images.map { it.id }.toSet())
+            albumMediaStore.addImagesToAlbum(albumId = albumId, imageIds = audioAsset.images.map { it.id }.toSet())
         }
 
         return Result.Success(existing ?: audioAsset)

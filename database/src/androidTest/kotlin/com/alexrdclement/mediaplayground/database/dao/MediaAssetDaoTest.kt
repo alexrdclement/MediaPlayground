@@ -1,6 +1,7 @@
 package com.alexrdclement.mediaplayground.database.dao
 
 import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
@@ -18,9 +19,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class MediaAssetDaoTest {
 
@@ -112,17 +113,10 @@ class MediaAssetDaoTest {
 
     @Test
     fun audioAssetInsert_requiresMediaAssetParent() = runTest {
-        // Inserting audio file without a media_assets parent should be blocked by FK constraint.
-        // Room enforces FKs when the database is opened with foreign key support.
-        // This test documents the expected constraint behavior.
-        var exceptionThrown = false
-        try {
+        // Room opens databases with foreign_keys=ON, so an audio asset without its
+        // media_assets parent is rejected.
+        assertFailsWith<SQLiteConstraintException> {
             audioAssetDao.insert(FakeAudioAsset1)
-        } catch (e: Exception) {
-            exceptionThrown = true
         }
-        // Note: FK enforcement requires foreign_keys=ON which Room enables by default.
-        // In-memory tests may vary — the cascade delete test above covers the FK relationship.
-        assertTrue(exceptionThrown)
     }
 }

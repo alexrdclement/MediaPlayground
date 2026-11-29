@@ -90,8 +90,14 @@ class AudioMetadataRetrieverImpl @Inject constructor(
         try {
             mediaExtractor.setDataSource(path)
             return block(mediaExtractor)
-        } catch (e: Exception) {
-            error("Failed to extract audio metadata for $path: $e")
+        } catch (e: IOException) {
+            failExtraction(source = path, cause = e)
+        } catch (e: IllegalArgumentException) {
+            failExtraction(source = path, cause = e)
+        } catch (e: IllegalStateException) {
+            failExtraction(source = path, cause = e)
+        } catch (e: SecurityException) {
+            failExtraction(source = path, cause = e)
         } finally {
             mediaExtractor.release()
         }
@@ -106,23 +112,23 @@ class AudioMetadataRetrieverImpl @Inject constructor(
             mediaExtractor.setDataSource(application, contentUri, null)
             return block(mediaExtractor)
         } catch (e: IOException) {
-            failExtraction(contentUri = contentUri, cause = e)
+            failExtraction(source = contentUri, cause = e)
         } catch (e: IllegalArgumentException) {
-            failExtraction(contentUri = contentUri, cause = e)
+            failExtraction(source = contentUri, cause = e)
         } catch (e: IllegalStateException) {
-            failExtraction(contentUri = contentUri, cause = e)
+            failExtraction(source = contentUri, cause = e)
         } catch (e: SecurityException) {
-            failExtraction(contentUri = contentUri, cause = e)
+            failExtraction(source = contentUri, cause = e)
         } finally {
             mediaExtractor.release()
         }
     }
 
     private fun failExtraction(
-        contentUri: Uri,
+        source: Any,
         cause: Exception,
     ): Nothing = throw IllegalStateException(
-        "Failed to extract audio metadata for $contentUri: $cause",
+        "Failed to extract audio metadata for $source: $cause",
         cause,
     )
 
@@ -135,14 +141,14 @@ class AudioMetadataRetrieverImpl @Inject constructor(
 
     private fun MediaFormat.getBitDepthOrNull(): Int? {
         return when (val encoding = this.getIntOrNull(MediaFormat.KEY_PCM_ENCODING)) {
-            AudioFormat.ENCODING_PCM_8BIT -> 8
-            AudioFormat.ENCODING_PCM_16BIT -> 16
-            AudioFormat.ENCODING_PCM_32BIT -> 32
-            AudioFormat.ENCODING_PCM_FLOAT -> 32
+            AudioFormat.ENCODING_PCM_8BIT -> PcmBitDepth8
+            AudioFormat.ENCODING_PCM_16BIT -> PcmBitDepth16
+            AudioFormat.ENCODING_PCM_32BIT -> PcmBitDepth32
+            AudioFormat.ENCODING_PCM_FLOAT -> PcmBitDepth32
             else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 encoding == AudioFormat.ENCODING_PCM_24BIT_PACKED
             ) {
-                24
+                PcmBitDepth24
             } else {
                 null
             }

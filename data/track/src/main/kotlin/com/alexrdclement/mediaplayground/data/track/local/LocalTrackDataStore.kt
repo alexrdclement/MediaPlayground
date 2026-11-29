@@ -64,7 +64,7 @@ class LocalTrackDataStore @Inject constructor(
         title: String,
     ) {
         databaseTransactionRunner.run {
-            updateTrack(id.value, title)
+            updateTrack(id = id.value, title = title)
         }
     }
 
@@ -128,7 +128,7 @@ class LocalTrackDataStore @Inject constructor(
         policy: DeleteTrackPolicy = DeleteTrackPolicy(),
     ) {
         databaseTransactionRunner.run {
-            deleteTrack(id.value, policy)
+            deleteTrack(id = id.value, policy = policy)
         }
     }
 }

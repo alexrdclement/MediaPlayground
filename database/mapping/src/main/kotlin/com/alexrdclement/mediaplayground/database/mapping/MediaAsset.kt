@@ -45,7 +45,7 @@ fun AudioAsset.toMediaAssetRecord(): MediaAssetRecord {
         uri = uri,
         mediaAssetType = MediaAssetType.AUDIO,
         fileName = fileName,
-        mimeType = metadata.mimeType ?: "",
+        mimeType = metadata.mimeType.orEmpty(),
         extension = metadata.extension,
         originUri = originUri,
     )

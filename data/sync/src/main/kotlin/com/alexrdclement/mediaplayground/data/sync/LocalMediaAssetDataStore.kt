@@ -13,6 +13,6 @@ class LocalMediaAssetDataStore(
     private val databaseTransactionRunner: DatabaseTransactionRunner,
 ) : MediaAssetStore {
     override suspend fun put(asset: MediaAsset) = databaseTransactionRunner.run {
-        insertMediaAsset(asset.toMediaItemEntity(), asset.toMediaAssetRecord())
+        insertMediaAsset(mediaItem = asset.toMediaItemEntity(), mediaAsset = asset.toMediaAssetRecord())
     }
 }

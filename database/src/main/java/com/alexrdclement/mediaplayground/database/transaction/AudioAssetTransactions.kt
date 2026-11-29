@@ -14,15 +14,13 @@ suspend fun insertAudioAsset(
     artistIds: Set<String> = emptySet(),
     imageIds: Set<String> = emptySet(),
 ) {
-    insertMediaAsset(mediaItem, mediaAsset)
+    insertMediaAsset(mediaItem = mediaItem, mediaAsset = mediaAsset)
     scope.audioAssetDao.insert(audioAsset)
-    if (artistIds.isNotEmpty()) {
-        val crossRefs = artistIds.map { AudioAssetArtistCrossRef(audioAsset.id, it) }.toTypedArray()
-        scope.audioAssetArtistDao.insert(*crossRefs)
+    artistIds.forEach { artistId ->
+        scope.audioAssetArtistDao.insert(AudioAssetArtistCrossRef(audioAssetId = audioAsset.id, artistId = artistId))
     }
-    if (imageIds.isNotEmpty()) {
-        val crossRefs = imageIds.map { MediaItemImageCrossRef(audioAsset.id, it) }.toTypedArray()
-        scope.mediaItemImageDao.insert(*crossRefs)
+    imageIds.forEach { imageId ->
+        scope.mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = audioAsset.id, imageAssetId = imageId))
     }
 }
 

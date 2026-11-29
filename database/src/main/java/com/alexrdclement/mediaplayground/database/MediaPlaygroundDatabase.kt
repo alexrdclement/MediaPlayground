@@ -77,6 +77,8 @@ import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
     MediaItemTypeConverter::class,
     MediaTypeConverter::class,
 )
+// Room needs one accessor per DAO on the database class.
+@Suppress("TooManyFunctions")
 abstract class MediaPlaygroundDatabase : RoomDatabase() {
     abstract fun albumDao(): AlbumDao
     abstract fun albumArtistDao(): AlbumArtistDao

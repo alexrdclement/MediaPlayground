@@ -2,6 +2,7 @@ package com.alexrdclement.mediaplayground.media.mediaimport
 
 import android.net.Uri
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
+import com.alexrdclement.mediaplayground.media.mediaimport.util.catchingUnknownImportErrors
 import com.alexrdclement.mediaplayground.media.metadata.MediaMetadataRetriever
 import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.MediaMetadata
@@ -11,8 +12,8 @@ import com.alexrdclement.mediaplayground.media.store.MediaStoreTransactionRunner
 import com.alexrdclement.mediaplayground.media.store.MediaStoreTransactionScope
 import com.alexrdclement.mediaplayground.model.result.Result
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -20,16 +21,14 @@ class ArtistImporterImpl(
     private val artistMediaStore: ArtistMediaStore,
     private val mediaMetadataRetriever: MediaMetadataRetriever,
     private val transactionRunner: MediaStoreTransactionRunner,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ArtistImporter {
 
-    override suspend fun import(uri: Uri): Result<Artist, MediaImportError> = withContext(Dispatchers.IO) {
-        try {
+    override suspend fun import(uri: Uri): Result<Artist, MediaImportError> = withContext(ioDispatcher) {
+        catchingUnknownImportErrors {
             val metadata = mediaMetadataRetriever.getMediaMetadata(contentUri = uri) as? MediaMetadata.Audio
                 ?: return@withContext Result.Failure(MediaImportError.InputFileError)
             transactionRunner.run { importTransaction(metadata) }
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
     }
 

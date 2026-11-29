@@ -9,11 +9,11 @@ class MediaAssetUriMapper : Mapper<String, MediaAssetUri> {
         data: String,
         options: Options,
     ): MediaAssetUri? {
-        val scheme = data.substringBefore("://", missingDelimiterValue = "")
+        val scheme = data.substringBefore(delimiter = "://", missingDelimiterValue = "")
         if (scheme !in MediaAssetUri.Scheme.values) return null
         return try {
             MediaAssetUri.fromUriString(data)
-        } catch (e: Exception) {
+        } catch (ignored: IllegalStateException) {
             null
         }
     }

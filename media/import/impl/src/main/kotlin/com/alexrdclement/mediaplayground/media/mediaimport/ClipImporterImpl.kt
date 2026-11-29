@@ -3,6 +3,7 @@ package com.alexrdclement.mediaplayground.media.mediaimport
 import android.net.Uri
 import com.alexrdclement.mediaplayground.media.mediaimport.factory.makeClip
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
+import com.alexrdclement.mediaplayground.media.mediaimport.util.catchingUnknownImportErrors
 import com.alexrdclement.mediaplayground.media.metadata.MediaMetadataRetriever
 import com.alexrdclement.mediaplayground.media.model.AudioAsset
 import com.alexrdclement.mediaplayground.media.model.AudioClip
@@ -13,8 +14,8 @@ import com.alexrdclement.mediaplayground.media.store.MediaStoreTransactionScope
 import com.alexrdclement.mediaplayground.model.result.Result
 import com.alexrdclement.mediaplayground.model.result.guardSuccess
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 
@@ -24,10 +25,11 @@ class ClipImporterImpl(
     private val audioAssetImporter: Lazy<AudioAssetImporter>,
     private val mediaMetadataRetriever: MediaMetadataRetriever,
     private val transactionRunner: MediaStoreTransactionRunner,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ClipImporter {
 
-    override suspend fun import(uri: Uri): Result<AudioClip, MediaImportError> = withContext(Dispatchers.IO) {
-        try {
+    override suspend fun import(uri: Uri): Result<AudioClip, MediaImportError> = withContext(ioDispatcher) {
+        catchingUnknownImportErrors {
             val metadata = mediaMetadataRetriever.getMediaMetadata(contentUri = uri) as? MediaMetadata.Audio
                 ?: return@withContext Result.Failure(MediaImportError.InputFileError)
 
@@ -43,9 +45,6 @@ class ClipImporterImpl(
                     audioFile = assetImportResult.audioAsset,
                 )
             }
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
     }
 

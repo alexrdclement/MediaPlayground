@@ -38,9 +38,9 @@ class LocalImageDataStore @Inject constructor(
 
     suspend fun put(images: Set<Image>) = databaseTransactionRunner.run {
         insertImageAssets(
-            *images.map {
+            imageAssets = images.map {
                 Triple(it.toMediaItemEntity(), it.toMediaAssetRecord(), it.toImageEntity())
-            }.toTypedArray(),
+            },
         )
     }
 

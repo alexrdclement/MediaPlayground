@@ -33,7 +33,7 @@ sealed interface ArtistMetadataUiState {
 
 @AssistedInject
 class ArtistMetadataViewModel(
-    @Assisted private val artistIdValue: String,
+    @Assisted artistIdValue: String,
     private val artistRepository: ArtistRepository,
     mediaSessionState: MediaSessionState,
 ) : ViewModel() {

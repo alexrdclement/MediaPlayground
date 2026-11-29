@@ -11,6 +11,7 @@ import com.alexrdclement.mediaplayground.media.model.Track
 import com.alexrdclement.mediaplayground.media.model.TrackId
 import com.alexrdclement.mediaplayground.model.result.Result
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,7 +23,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.yield
+import java.io.IOException
 
 class TrackRepositoryImpl @Inject constructor(
     private val localTrackDataStore: LocalTrackDataStore,
@@ -91,11 +92,25 @@ class TrackRepositoryImpl @Inject constructor(
             trackImporter.import(uris = uris).map { (uri, result) ->
                 uri to mapMediaImportResult(result)
             }.toMap()
-        } catch (e: Throwable) {
-            yield()
-            val result = TrackImportResult.Failure(TrackImportResult.Error.Unknown(throwable = e))
-            uris.associateWith { result }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IllegalStateException) {
+            unknownFailure(uris = uris, throwable = e)
+        } catch (e: IllegalArgumentException) {
+            unknownFailure(uris = uris, throwable = e)
+        } catch (e: IOException) {
+            unknownFailure(uris = uris, throwable = e)
+        } catch (e: SecurityException) {
+            unknownFailure(uris = uris, throwable = e)
         }
+    }
+
+    private fun unknownFailure(
+        uris: List<Uri>,
+        throwable: Throwable,
+    ): Map<Uri, TrackImportResult> {
+        val result = TrackImportResult.Failure(TrackImportResult.Error.Unknown(throwable = throwable))
+        return uris.associateWith { result }
     }
 
     private fun mapMediaImportResult(result: Result<AlbumTrack, MediaImportError>): TrackImportResult {

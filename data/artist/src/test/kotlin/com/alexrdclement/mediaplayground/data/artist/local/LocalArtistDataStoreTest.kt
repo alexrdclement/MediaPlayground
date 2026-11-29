@@ -6,8 +6,9 @@ import com.alexrdclement.mediaplayground.database.mapping.toArtistEntity
 import com.alexrdclement.mediaplayground.media.model.FakeArtist1
 import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.BeforeTest
@@ -29,7 +30,8 @@ class LocalArtistDataStoreTest {
     }
 
     private class Fixture {
-        val transactionScope = FakeDatabaseTransactionScope(CoroutineScope(Dispatchers.Unconfined))
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val transactionScope = FakeDatabaseTransactionScope(CoroutineScope(UnconfinedTestDispatcher()))
         val databaseTransactionRunner = FakeDatabaseTransactionRunner(transactionScope)
         val artistDao get() = transactionScope.artistDao
         val localArtistDataStore = LocalArtistDataStore(

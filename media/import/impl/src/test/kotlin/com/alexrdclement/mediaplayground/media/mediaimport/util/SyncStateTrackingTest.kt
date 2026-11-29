@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class SyncStateTrackingTest {
 
@@ -39,11 +40,11 @@ class SyncStateTrackingTest {
 
     @Test
     fun runTracked_setsStateFailed_whenBlockThrows() = runTest {
-        try {
-            syncStateStore.runTracked<String, String>(id, transactionRunner) {
-                throw RuntimeException("boom")
+        assertFailsWith<IllegalStateException> {
+            syncStateStore.runTracked<String, String>(id = id, transactionRunner = transactionRunner) {
+                error("boom")
             }
-        } catch (_: RuntimeException) {}
+        }
 
         assertEquals(MediaAssetSyncState.Failed, syncStateStore.states[id])
     }

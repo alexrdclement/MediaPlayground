@@ -12,8 +12,9 @@ import com.alexrdclement.mediaplayground.media.model.MediaAssetOriginUri
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
 import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.BeforeTest
@@ -37,7 +38,8 @@ class LocalImageDataStoreTest {
     }
 
     private class Fixture {
-        val transactionScope = FakeDatabaseTransactionScope(CoroutineScope(Dispatchers.Unconfined))
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val transactionScope = FakeDatabaseTransactionScope(CoroutineScope(UnconfinedTestDispatcher()))
         val databaseTransactionRunner = FakeDatabaseTransactionRunner(transactionScope)
         val imageDao get() = transactionScope.imageAssetDao
         val localImageDataStore = LocalImageDataStore(

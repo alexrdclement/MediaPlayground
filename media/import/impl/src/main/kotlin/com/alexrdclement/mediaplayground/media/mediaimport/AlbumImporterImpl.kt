@@ -3,6 +3,7 @@ package com.alexrdclement.mediaplayground.media.mediaimport
 import android.net.Uri
 import com.alexrdclement.mediaplayground.media.mediaimport.factory.makeSimpleAlbum
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
+import com.alexrdclement.mediaplayground.media.mediaimport.util.catchingUnknownImportErrors
 import com.alexrdclement.mediaplayground.media.metadata.MediaMetadataRetriever
 import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.AudioAlbum
@@ -18,8 +19,8 @@ import com.alexrdclement.mediaplayground.model.result.guardSuccess
 import dev.zacsweers.metro.Inject
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 
@@ -30,10 +31,11 @@ class AlbumImporterImpl(
     private val transactionRunner: MediaStoreTransactionRunner,
     private val mediaMetadataRetriever: MediaMetadataRetriever,
     private val trackImporter: Lazy<AlbumTrackImporterImpl>,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AlbumImporter {
 
-    override suspend fun import(uri: Uri): Result<AudioAlbum, MediaImportError> = withContext(Dispatchers.IO) {
-        try {
+    override suspend fun import(uri: Uri): Result<AudioAlbum, MediaImportError> = withContext(ioDispatcher) {
+        catchingUnknownImportErrors {
             val metadata = mediaMetadataRetriever.getMediaMetadata(contentUri = uri) as? MediaMetadata.Audio
                 ?: return@withContext Result.Failure(MediaImportError.InputFileError)
 
@@ -52,9 +54,6 @@ class AlbumImporterImpl(
                     simpleAlbum = assetImportResult.simpleAlbum,
                 )
             }
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
     }
 

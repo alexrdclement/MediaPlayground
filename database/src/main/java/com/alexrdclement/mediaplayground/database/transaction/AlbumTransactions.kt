@@ -18,10 +18,12 @@ suspend fun insertAlbum(
     mediaItemDao.insert(mediaItem)
     mediaCollectionDao.insert(mediaCollection)
     albumDao.insert(album)
-    val albumArtistCrossRefs = artistIds.map { AlbumArtistCrossRef(album.id, it) }
-    albumArtistDao.insert(*albumArtistCrossRefs.toTypedArray())
-    val albumImageCrossRefs = imageIds.map { MediaItemImageCrossRef(album.id, it) }
-    mediaItemImageDao.insert(*albumImageCrossRefs.toTypedArray())
+    artistIds.forEach { artistId ->
+        albumArtistDao.insert(AlbumArtistCrossRef(albumId = album.id, artistId = artistId))
+    }
+    imageIds.forEach { imageId ->
+        mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = album.id, imageAssetId = imageId))
+    }
 }
 
 context(scope: DatabaseTransactionScope)
@@ -49,6 +51,6 @@ suspend fun deleteAlbum(
     mediaCollectionDao.delete(id)
     mediaItemDao.delete(id)
     for (trackId in orphanedTrackIds) {
-        deleteTrack(trackId, policy.trackPolicy)
+        deleteTrack(id = trackId, policy = policy.trackPolicy)
     }
 }

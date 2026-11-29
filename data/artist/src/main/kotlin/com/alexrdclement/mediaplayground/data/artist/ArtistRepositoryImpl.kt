@@ -18,12 +18,12 @@ class ArtistRepositoryImpl @Inject constructor(
     override suspend fun updateArtistName(
         id: ArtistId,
         name: String?,
-    ) = localArtistDataStore.updateArtistName(id, name)
+    ) = localArtistDataStore.updateArtistName(artistId = id, name = name)
 
     override suspend fun updateArtistNotes(
         id: ArtistId,
         notes: String?,
-    ) = localArtistDataStore.updateArtistNotes(id, notes)
+    ) = localArtistDataStore.updateArtistNotes(artistId = id, notes = notes)
 
     override suspend fun delete(id: ArtistId) = localArtistDataStore.delete(id)
 

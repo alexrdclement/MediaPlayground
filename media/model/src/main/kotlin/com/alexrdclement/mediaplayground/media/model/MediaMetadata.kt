@@ -3,9 +3,9 @@ package com.alexrdclement.mediaplayground.media.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class MediaMetadata {
-    abstract val mimeType: String?
-    abstract val extension: String
+sealed interface MediaMetadata {
+    val mimeType: String?
+    val extension: String
 
     @Serializable
     data class Audio(
@@ -22,26 +22,13 @@ sealed class MediaMetadata {
         val albumArtistName: String? = null,
         val albumTitle: String?,
         val embeddedPicture: ByteArray?,
-    ) : MediaMetadata() {
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (javaClass != other?.javaClass) return false
-            other as Audio
-            if (sampleRate != other.sampleRate) return false
-            if (durationUs != other.durationUs) return false
-            if (channelCount != other.channelCount) return false
-            if (bitRate != other.bitRate) return false
-            if (bitDepth != other.bitDepth) return false
-            if (trackNumber != other.trackNumber) return false
-            if (title != other.title) return false
-            if (artistName != other.artistName) return false
-            if (albumArtistName != other.albumArtistName) return false
-            if (albumTitle != other.albumTitle) return false
-            if (!embeddedPicture.contentEquals(other.embeddedPicture)) return false
-            if (mimeType != other.mimeType) return false
-            if (extension != other.extension) return false
-            return true
-        }
+    ) : MediaMetadata {
+        override fun equals(other: Any?): Boolean = other is Audio &&
+            fieldsWithoutEmbeddedPicture() == other.fieldsWithoutEmbeddedPicture() &&
+            embeddedPicture.contentEquals(other.embeddedPicture)
+
+        override fun hashCode(): Int =
+            31 * fieldsWithoutEmbeddedPicture().hashCode() + embeddedPicture.contentHashCode()
 
         private fun fieldsWithoutEmbeddedPicture(): List<Any?> = listOf(
             durationUs,
@@ -52,27 +39,11 @@ sealed class MediaMetadata {
             trackNumber,
             title,
             artistName,
+            albumArtistName,
             albumTitle,
             mimeType,
             extension,
         )
-
-        override fun hashCode(): Int {
-            var result = durationUs?.hashCode() ?: 0
-            result = 31 * result + sampleRate
-            result = 31 * result + (channelCount ?: 0)
-            result = 31 * result + (bitRate ?: 0)
-            result = 31 * result + (bitDepth ?: 0)
-            result = 31 * result + (trackNumber ?: 0)
-            result = 31 * result + (title?.hashCode() ?: 0)
-            result = 31 * result + (artistName?.hashCode() ?: 0)
-            result = 31 * result + (albumArtistName?.hashCode() ?: 0)
-            result = 31 * result + (albumTitle?.hashCode() ?: 0)
-            result = 31 * result + embeddedPicture.contentHashCode()
-            result = 31 * result + (mimeType?.hashCode() ?: 0)
-            result = 31 * result + extension.hashCode()
-            return result
-        }
     }
 
     @Serializable
@@ -86,5 +57,5 @@ sealed class MediaMetadata {
         val gpsLongitude: Double?,
         val cameraMake: String?,
         val cameraModel: String?,
-    ) : MediaMetadata()
+    ) : MediaMetadata
 }

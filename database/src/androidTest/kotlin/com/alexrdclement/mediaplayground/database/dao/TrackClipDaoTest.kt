@@ -25,12 +25,12 @@ import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaItem1
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrackMediaItem2
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import kotlinx.coroutines.test.runTest
-import kotlin.time.Instant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class TrackClipDaoTest {
 

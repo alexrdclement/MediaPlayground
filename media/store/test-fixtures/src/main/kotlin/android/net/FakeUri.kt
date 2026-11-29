@@ -5,6 +5,8 @@ import android.os.Parcel
 /**
  * Requires `testOptions.unitTests.isReturnDefaultValues = true`
  */
+// Uri is abstract, so a fake has to override its whole API.
+@Suppress("TooManyFunctions")
 object FakeUri : Uri() {
     override fun compareTo(other: Uri?): Int = 0
     override fun toString(): String = "fake://uri"
@@ -34,5 +36,5 @@ object FakeUri : Uri() {
     override fun writeToParcel(
         dest: Parcel,
         flags: Int,
-    ) {}
+    ) = Unit
 }

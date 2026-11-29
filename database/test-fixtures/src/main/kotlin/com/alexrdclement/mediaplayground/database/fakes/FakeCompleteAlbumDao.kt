@@ -92,7 +92,9 @@ class FakeCompleteAlbumDao(
                             mediaItem = refAlbumMediaItem,
                             mediaCollection = refMediaCollection,
                             artists = artists.filter { artist ->
-                                albumArtists.contains(AlbumArtistCrossRef(trackCrossRef.albumId, artist.id))
+                                albumArtists.contains(
+                                    AlbumArtistCrossRef(albumId = trackCrossRef.albumId, artistId = artist.id),
+                                )
                             },
                             images = refAlbumImages,
                         ),

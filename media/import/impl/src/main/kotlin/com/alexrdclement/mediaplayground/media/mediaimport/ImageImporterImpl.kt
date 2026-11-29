@@ -4,6 +4,7 @@ import android.net.Uri
 import com.alexrdclement.mediaplayground.media.mediaimport.factory.makeImage
 import com.alexrdclement.mediaplayground.media.mediaimport.mapper.toMediaImportError
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
+import com.alexrdclement.mediaplayground.media.mediaimport.util.catchingUnknownImportErrors
 import com.alexrdclement.mediaplayground.media.mediaimport.util.runTrackedImport
 import com.alexrdclement.mediaplayground.media.mediaimport.util.sha256
 import com.alexrdclement.mediaplayground.media.metadata.MediaMetadataRetriever
@@ -23,8 +24,8 @@ import com.alexrdclement.mediaplayground.media.store.PathProvider
 import com.alexrdclement.mediaplayground.model.result.Result
 import com.alexrdclement.mediaplayground.model.result.guardSuccess
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -39,12 +40,13 @@ class ImageImporterImpl(
     private val transactionRunner: MediaStoreTransactionRunner,
     private val contentUriReader: ContentUriReader,
     private val fileWriter: FileWriter,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ImageImporter {
 
     override suspend fun import(
         uri: Uri,
         metadata: MediaMetadata.Image,
-    ): Result<MediaAssetImportResult.Image, MediaImportError> = withContext(Dispatchers.IO) {
+    ): Result<MediaAssetImportResult.Image, MediaImportError> = withContext(ioDispatcher) {
         val copyResult = copyFile(
             uri = uri,
             mediaMetadata = metadata,
@@ -69,8 +71,8 @@ class ImageImporterImpl(
     internal suspend fun copyFile(
         uri: Uri,
         mediaMetadata: MediaMetadata.Image,
-    ): Result<ImageCopyResult, MediaImportError> = withContext(Dispatchers.IO) {
-        try {
+    ): Result<ImageCopyResult, MediaImportError> = withContext(ioDispatcher) {
+        catchingUnknownImportErrors {
             val bytes = contentUriReader.readBytes(uri)
                 .guardSuccess { return@withContext Result.Failure(it.toMediaImportError()) }
             val imageId = ImageId(bytes.sha256())
@@ -104,9 +106,6 @@ class ImageImporterImpl(
                     image = image,
                 ),
             )
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
     }
 
@@ -114,8 +113,8 @@ class ImageImporterImpl(
         byteArray: ByteArray,
         uri: MediaAssetUri,
         imageId: ImageId = ImageId(byteArray.sha256()),
-    ): Result<Image, MediaImportError> = withContext(Dispatchers.IO) {
-        try {
+    ): Result<Image, MediaImportError> = withContext(ioDispatcher) {
+        catchingUnknownImportErrors {
             val destination = pathProvider.getPath(uri)
 
             if (!SystemFileSystem.exists(destination)) {
@@ -136,9 +135,6 @@ class ImageImporterImpl(
                     mediaMetadata = metadata,
                 ),
             )
-        } catch (e: Throwable) {
-            ensureActive()
-            Result.Failure(MediaImportError.Unknown(throwable = e))
         }
     }
 

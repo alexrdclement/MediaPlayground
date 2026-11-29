@@ -27,8 +27,8 @@ internal fun makeClip(
         id = ClipId(UUID.randomUUID().toString()),
         title = title,
         mediaAsset = audioFile,
-        assetOffset = TimeUnit.Samples(0L, sampleRate),
-        duration = TimeUnit.Samples(totalSamples, sampleRate),
+        assetOffset = TimeUnit.Samples(samples = 0L, sampleRate = sampleRate),
+        duration = TimeUnit.Samples(samples = totalSamples, sampleRate = sampleRate),
         createdAt = now,
         modifiedAt = now,
     )

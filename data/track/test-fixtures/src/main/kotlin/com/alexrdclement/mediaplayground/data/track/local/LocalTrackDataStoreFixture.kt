@@ -68,7 +68,7 @@ class LocalTrackDataStoreFixture(
         albumTracks: List<AlbumTrack>,
         simpleAlbum: SimpleAlbum,
     ) {
-        albumTracks.forEach { putTrack(it, simpleAlbum) }
+        albumTracks.forEach { putTrack(albumTrack = it, simpleAlbum = simpleAlbum) }
     }
 
     suspend fun deleteTrack(
@@ -102,6 +102,6 @@ class LocalTrackDataStoreFixture(
         albumTracks: List<AlbumTrack>,
         simpleAlbum: SimpleAlbum,
     ) {
-        albumTracks.forEach { deleteTrack(it, simpleAlbum) }
+        albumTracks.forEach { deleteTrack(albumTrack = it, simpleAlbum = simpleAlbum) }
     }
 }

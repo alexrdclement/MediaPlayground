@@ -37,7 +37,7 @@ sealed class MediaAssetUri(val scheme: Scheme) {
                 val rest = value.substringAfter(SchemeDelimeter)
                 val slashIndex = rest.indexOf('/')
                 Album(
-                    albumId = AudioAlbumId(rest.substring(0, slashIndex)),
+                    albumId = AudioAlbumId(rest.substring(startIndex = 0, endIndex = slashIndex)),
                     fileName = rest.substring(slashIndex + 1),
                 )
             }

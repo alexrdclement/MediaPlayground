@@ -14,7 +14,7 @@ class MediaMetadataRetrieverImpl @Inject constructor(
 ) : MediaMetadataRetriever {
 
     override suspend fun getMediaMetadata(filePath: Path): MediaMetadata {
-        val extension = filePath.toString().substringAfterLast('.', "")
+        val extension = filePath.toString().substringAfterLast(delimiter = '.', missingDelimiterValue = "")
         val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
             ?: error("No mime type for $filePath")
         return when {

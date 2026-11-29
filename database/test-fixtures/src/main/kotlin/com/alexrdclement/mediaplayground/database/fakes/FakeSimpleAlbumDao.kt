@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 
 class FakeSimpleAlbumDao(
-    private val albumDao: FakeAlbumDao,
-    private val mediaCollectionDao: FakeMediaCollectionDao,
-    private val mediaItemDao: FakeMediaItemDao,
-    private val artistDao: FakeArtistDao,
-    private val imageDao: FakeImageAssetDao,
-    private val albumArtistDao: FakeAlbumArtistDao,
-    private val mediaItemImageDao: FakeMediaItemImageDao = FakeMediaItemImageDao(),
+    albumDao: FakeAlbumDao,
+    mediaCollectionDao: FakeMediaCollectionDao,
+    mediaItemDao: FakeMediaItemDao,
+    artistDao: FakeArtistDao,
+    imageDao: FakeImageAssetDao,
+    albumArtistDao: FakeAlbumArtistDao,
+    mediaItemImageDao: FakeMediaItemImageDao = FakeMediaItemImageDao(),
 ) : SimpleAlbumDao {
 
     val albums = combine(
@@ -57,7 +57,7 @@ class FakeSimpleAlbumDao(
         artistId: String,
     ): SimpleAlbum? {
         return albums.firstOrNull()?.find {
-            it.mediaItem.title == title && it.artists.any { it.id == artistId }
+            it.mediaItem.title == title && it.artists.any { artist -> artist.id == artistId }
         }
     }
 }

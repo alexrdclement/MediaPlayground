@@ -23,7 +23,9 @@ suspend fun insertMediaAssets(
     vararg mediaAssets: Pair<MediaItem, MediaAsset>,
     syncState: MediaAssetSyncState = MediaAssetSyncState.Pending,
 ) {
-    mediaAssets.forEach { (mediaItem, mediaAsset) -> insertMediaAsset(mediaItem, mediaAsset, syncState) }
+    mediaAssets.forEach { (mediaItem, mediaAsset) ->
+        insertMediaAsset(mediaItem = mediaItem, mediaAsset = mediaAsset, syncState = syncState)
+    }
 }
 
 context(scope: DatabaseTransactionScope)

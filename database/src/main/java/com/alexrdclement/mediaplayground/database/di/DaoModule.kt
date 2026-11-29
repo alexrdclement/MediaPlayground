@@ -26,6 +26,8 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 interface DaoModule {
+    // One provider per DAO on MediaPlaygroundDatabase.
+    @Suppress("TooManyFunctions")
     companion object {
         @Provides
         fun provideTrackDao(database: MediaPlaygroundDatabase): TrackDao = database.trackDao()

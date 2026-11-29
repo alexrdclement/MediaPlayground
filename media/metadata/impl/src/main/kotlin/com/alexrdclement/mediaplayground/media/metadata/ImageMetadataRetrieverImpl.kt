@@ -6,19 +6,21 @@ import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import com.alexrdclement.mediaplayground.media.model.MediaMetadata
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 
 class ImageMetadataRetrieverImpl @Inject constructor(
     private val application: Application,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
     suspend fun getImageMetadata(
         filePath: Path,
         mimeType: String,
         extension: String,
-    ): MediaMetadata.Image = withContext(Dispatchers.IO) {
+    ): MediaMetadata.Image = withContext(ioDispatcher) {
         val exif = runCatching { ExifInterface(filePath.toString()) }.getOrNull()
         val (widthPx, heightPx) = exif?.getDimensPx() ?: getBitmapDimensPx { options ->
             BitmapFactory.decodeFile(filePath.toString(), options)
@@ -30,7 +32,7 @@ class ImageMetadataRetrieverImpl @Inject constructor(
         contentUri: Uri,
         mimeType: String,
         extension: String,
-    ): MediaMetadata.Image = withContext(Dispatchers.IO) {
+    ): MediaMetadata.Image = withContext(ioDispatcher) {
         val inputStream = application.contentResolver.openInputStream(contentUri)
         val exif = inputStream?.use { ExifInterface(it) }
         val (widthPx, heightPx) = exif?.getDimensPx() ?: getBitmapDimensPx { options ->
