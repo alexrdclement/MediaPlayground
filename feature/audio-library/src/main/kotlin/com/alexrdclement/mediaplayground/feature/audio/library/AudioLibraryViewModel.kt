@@ -4,9 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingConfig
-import com.alexrdclement.logging.Logger
-import com.alexrdclement.logging.error
-import com.alexrdclement.logging.infoString
 import com.alexrdclement.mediaplayground.data.track.TrackImportResult
 import com.alexrdclement.mediaplayground.data.track.TrackImportState
 import com.alexrdclement.mediaplayground.data.track.TrackRepository
@@ -17,13 +14,16 @@ import com.alexrdclement.mediaplayground.media.engine.playPause
 import com.alexrdclement.mediaplayground.media.model.AlbumTrack
 import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.Clip
-import com.alexrdclement.mediaplayground.media.model.TrackClip
 import com.alexrdclement.mediaplayground.media.model.MediaAsset
 import com.alexrdclement.mediaplayground.media.model.Track
+import com.alexrdclement.mediaplayground.media.model.TrackClip
 import com.alexrdclement.mediaplayground.media.session.MediaSessionControl
 import com.alexrdclement.mediaplayground.media.session.MediaSessionState
 import com.alexrdclement.mediaplayground.media.session.loadedMediaItem
 import com.alexrdclement.mediaplayground.ui.model.MediaItemUi
+import com.embarrasdf.logging.Logger
+import com.embarrasdf.logging.error
+import com.embarrasdf.logging.infoString
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,10 +45,10 @@ class AudioLibraryViewModel @Inject constructor(
     private companion object {
         val pagingConfig = PagingConfig(pageSize = 10)
 
-        private const val tag = "AudioLibraryViewModel"
-        private const val onItemClickTag = "$tag#onItemClick"
-        private const val onPlayPauseClickTag = "$tag#onPlayPauseClick"
-        private const val onMediaImportItemSelectedTag = "$tag#onMediaImportItemSelected"
+        private const val Tag = "AudioLibraryViewModel"
+        private const val OnItemClickTag = "$Tag#onItemClick"
+        private const val OnPlayPauseClickTag = "$Tag#onPlayPauseClick"
+        private const val OnMediaImportItemSelectedTag = "$Tag#onMediaImportItemSelected"
     }
 
     private var importStateJob: Job? = null
@@ -57,21 +57,24 @@ class AudioLibraryViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000L),
-            initialValue = null
+            initialValue = null,
         )
 
     val uiState: StateFlow<AudioLibraryUiState> = combine(
-        localContentStateProvider.flow(viewModelScope, pagingConfig),
+        localContentStateProvider.flow(
+            coroutineScope = viewModelScope,
+            pagingConfig = pagingConfig,
+        ),
         loadedMediaItem,
     ) { localContentState, loadedMediaItem ->
         AudioLibraryUiState.ContentReady(
             localContentState = localContentState,
-            isMediaItemLoaded = loadedMediaItem != null
+            isMediaItemLoaded = loadedMediaItem != null,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = AudioLibraryUiState.InitialState
+        initialValue = AudioLibraryUiState.InitialState,
     )
 
     fun onItemClick(mediaItemUi: MediaItemUi) {
@@ -88,7 +91,7 @@ class AudioLibraryViewModel @Inject constructor(
                             transportControl.play()
                         }
                     } catch (e: PlaylistError) {
-                        logger.error(onItemClickTag) {
+                        logger.error(OnItemClickTag) {
                             AudioLibraryUiError.PlaylistError(error = e)
                         }
                     }
@@ -116,7 +119,7 @@ class AudioLibraryViewModel @Inject constructor(
                     transportControl.play()
                 }
             } catch (e: PlaylistError) {
-                logger.error(onPlayPauseClickTag) {
+                logger.error(OnPlayPauseClickTag) {
                     AudioLibraryUiError.PlaylistError(error = e)
                 }
             }
@@ -137,8 +140,8 @@ class AudioLibraryViewModel @Inject constructor(
             .takeWhile { resultsByUri ->
                 val failuresByUri = mapToFailures(resultsByUri)
                 failuresByUri.forEach { (uri, failure) ->
-                    logger.error(onMediaImportItemSelectedTag) {
-                        AudioLibraryUiError.ImportFailure(uri, failure.error)
+                    logger.error(OnMediaImportItemSelectedTag) {
+                        AudioLibraryUiError.ImportFailure(uri = uri, error = failure.error)
                     }
                 }
                 failuresByUri.isEmpty()
@@ -149,32 +152,27 @@ class AudioLibraryViewModel @Inject constructor(
                     if (importedUris.contains(uri)) continue
                     importedUris.add(uri)
 
-                    logger.infoString(onMediaImportItemSelectedTag) {
+                    logger.infoString(OnMediaImportItemSelectedTag) {
                         "Imported track ${success.track.title} from $uri"
                     }
                 }
             }
     }
 
-    private fun mapToResults(
-        statesByUri: Map<Uri, TrackImportState>,
-    ): Map<Uri, TrackImportResult> {
+    private fun mapToResults(statesByUri: Map<Uri, TrackImportState>): Map<Uri, TrackImportResult> {
         return statesByUri.mapNotNull { (uri, state) ->
             (state as? TrackImportState.Completed)?.result ?: return@mapNotNull null
             uri to state.result
         }.toMap()
     }
 
-    private fun mapToSuccess(
-        resultsByUri: Map<Uri, TrackImportResult>,
-    ): Map<Uri, TrackImportResult.Success> = resultsByUri.mapNotNull { (uri, result) ->
-        val mappedResult = result as? TrackImportResult.Success ?: return@mapNotNull null
-        uri to mappedResult
-    }.toMap()
+    private fun mapToSuccess(resultsByUri: Map<Uri, TrackImportResult>): Map<Uri, TrackImportResult.Success> =
+        resultsByUri.mapNotNull { (uri, result) ->
+            val mappedResult = result as? TrackImportResult.Success ?: return@mapNotNull null
+            uri to mappedResult
+        }.toMap()
 
-    private fun mapToFailures(
-        resultsByUri: Map<Uri, TrackImportResult>,
-    ) = resultsByUri.mapNotNull { (uri, result) ->
+    private fun mapToFailures(resultsByUri: Map<Uri, TrackImportResult>) = resultsByUri.mapNotNull { (uri, result) ->
         val mappedResult = result as? TrackImportResult.Failure ?: return@mapNotNull null
         uri to mappedResult
     }.toMap()

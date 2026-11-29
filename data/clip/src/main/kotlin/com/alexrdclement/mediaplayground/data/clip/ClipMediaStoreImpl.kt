@@ -21,6 +21,5 @@ class ClipMediaStoreImpl @Inject constructor(
     }
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun put(clip: AudioClip) =
-        localClipDataStore.put(clip)
+    override suspend fun put(clip: AudioClip) = localClipDataStore.put(clip)
 }

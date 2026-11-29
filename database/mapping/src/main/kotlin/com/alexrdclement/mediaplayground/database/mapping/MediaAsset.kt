@@ -1,6 +1,7 @@
 package com.alexrdclement.mediaplayground.database.mapping
 
 import com.alexrdclement.mediaplayground.database.model.MediaAssetType
+import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaItemType
 import com.alexrdclement.mediaplayground.media.model.AudioAsset
 import com.alexrdclement.mediaplayground.media.model.AudioAssetId
@@ -11,7 +12,6 @@ import com.alexrdclement.mediaplayground.media.model.MediaMetadata
 import kotlinx.collections.immutable.toPersistentList
 import com.alexrdclement.mediaplayground.database.model.AudioAsset as AudioAssetEntity
 import com.alexrdclement.mediaplayground.database.model.CompleteAudioAsset as CompleteAudioAssetEntity
-import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaAsset as MediaAssetRecord
 
 fun AudioAsset.toAudioAssetEntity(): AudioAssetEntity {

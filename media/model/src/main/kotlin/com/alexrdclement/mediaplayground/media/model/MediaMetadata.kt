@@ -43,6 +43,20 @@ sealed class MediaMetadata {
             return true
         }
 
+        private fun fieldsWithoutEmbeddedPicture(): List<Any?> = listOf(
+            durationUs,
+            sampleRate,
+            channelCount,
+            bitRate,
+            bitDepth,
+            trackNumber,
+            title,
+            artistName,
+            albumTitle,
+            mimeType,
+            extension,
+        )
+
         override fun hashCode(): Int {
             var result = durationUs?.hashCode() ?: 0
             result = 31 * result + sampleRate

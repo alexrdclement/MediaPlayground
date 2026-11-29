@@ -4,9 +4,9 @@ import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
 import com.alexrdclement.mediaplayground.ui.model.TrackUi
 
-sealed class AlbumUiState {
-    data object Loading : AlbumUiState()
-    data object NotFound : AlbumUiState()
+sealed interface AlbumUiState {
+    data object Loading : AlbumUiState
+    data object NotFound : AlbumUiState
 
     data class Success(
         val imageUri: MediaAssetUri?,
@@ -16,5 +16,5 @@ sealed class AlbumUiState {
         val isAlbumPlayable: Boolean,
         val isAlbumPlaying: Boolean,
         val isMediaItemLoaded: Boolean,
-    ) : AlbumUiState()
+    ) : AlbumUiState
 }

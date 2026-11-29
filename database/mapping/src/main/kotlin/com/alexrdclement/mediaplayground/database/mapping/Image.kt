@@ -1,13 +1,13 @@
 package com.alexrdclement.mediaplayground.database.mapping
 
 import com.alexrdclement.mediaplayground.database.model.MediaAssetType
+import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaItemType
 import com.alexrdclement.mediaplayground.media.model.Image
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
 import com.alexrdclement.mediaplayground.database.model.CompleteImageAsset as CompleteImageEntity
 import com.alexrdclement.mediaplayground.database.model.ImageAsset as ImageEntity
-import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaAsset as MediaAssetRecord
 
 fun Image.toImageEntity(): ImageEntity {

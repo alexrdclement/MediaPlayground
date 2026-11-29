@@ -26,9 +26,7 @@ class ClipImporterImpl(
     private val transactionRunner: MediaStoreTransactionRunner,
 ) : ClipImporter {
 
-    override suspend fun import(
-        uri: Uri,
-    ): Result<AudioClip, MediaImportError> = withContext(Dispatchers.IO) {
+    override suspend fun import(uri: Uri): Result<AudioClip, MediaImportError> = withContext(Dispatchers.IO) {
         try {
             val metadata = mediaMetadataRetriever.getMediaMetadata(contentUri = uri) as? MediaMetadata.Audio
                 ?: return@withContext Result.Failure(MediaImportError.InputFileError)
@@ -51,9 +49,7 @@ class ClipImporterImpl(
         }
     }
 
-    override suspend fun import(
-        uris: List<Uri>,
-    ): Map<Uri, Result<AudioClip, MediaImportError>> =
+    override suspend fun import(uris: List<Uri>): Map<Uri, Result<AudioClip, MediaImportError>> =
         uris.associateWith { import(it) }
 
     context(scope: MediaStoreTransactionScope)

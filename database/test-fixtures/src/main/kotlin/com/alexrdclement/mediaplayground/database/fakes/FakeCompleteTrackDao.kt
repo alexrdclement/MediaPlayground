@@ -36,7 +36,9 @@ class FakeCompleteTrackDao(
 ) : CompleteTrackDao {
 
     val completeTracks = combine(
-        combine(albumDao.albums, mediaCollectionDao.mediaCollections) { albums, mediaCollections -> Pair(albums, mediaCollections) },
+        combine(albumDao.albums, mediaCollectionDao.mediaCollections) { albums, mediaCollections ->
+            Pair(albums, mediaCollections)
+        },
         artistDao.artists,
         combine(albumTrackDao.albumTrackRefs, audioAssetDao.audioAssets) { refs, assets -> Pair(refs, assets) },
         combine(trackDao.tracks, clipDao.clips) { tracks, clips -> Pair(tracks, clips) },

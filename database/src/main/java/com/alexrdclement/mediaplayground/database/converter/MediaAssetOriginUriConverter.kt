@@ -5,8 +5,7 @@ import com.alexrdclement.mediaplayground.media.model.MediaAssetOriginUri
 
 class MediaAssetOriginUriConverter {
     @TypeConverter
-    fun fromString(value: String): MediaAssetOriginUri =
-        MediaAssetOriginUri.AndroidContentUri(value)
+    fun fromString(value: String): MediaAssetOriginUri = MediaAssetOriginUri.AndroidContentUri(value)
 
     @TypeConverter
     fun toString(uri: MediaAssetOriginUri): String = uri.value

@@ -15,10 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,12 +34,15 @@ import com.alexrdclement.mediaplayground.ui.components.TitleArtistBlock
 import com.alexrdclement.mediaplayground.ui.components.track.TrackListItem
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPaddingValues
 import com.alexrdclement.mediaplayground.ui.model.TrackUi
+import com.alexrdclement.mediaplayground.ui.theme.component.media.playPauseButtonSizePrimary
+import com.alexrdclement.mediaplayground.ui.theme.component.media.titleArtistBlock
+import com.alexrdclement.mediaplayground.ui.theme.component.media.trackListItem
 import com.alexrdclement.mediaplayground.ui.util.PreviewAlbum1
 import com.alexrdclement.mediaplayground.ui.util.artistNamesOrDefault
-import com.alexrdclement.palette.components.core.Surface
-import com.alexrdclement.palette.components.media.PlayPauseButton
-import com.alexrdclement.palette.components.util.plus
-import com.alexrdclement.palette.theme.PaletteTheme
+import com.embarrasdf.palette.components.media.PlayPauseButton
+import com.embarrasdf.palette.components.util.plus
+import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.components.core.Surface
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
@@ -60,11 +64,10 @@ fun AlbumScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle(AlbumUiState.Loading)
     AlbumScreen(
         uiState = uiState,
-        albumIdValue = albumId.value,
-        onNavigateBack = onNavigateBack,
         onAlbumPlayPauseClick = viewModel::onAlbumPlayPauseClick,
         onTrackClick = viewModel::onTrackClick,
-        onTrackPlayPauseClick = viewModel::onTrackPlayPauseClick,
+        onTrackPlayPauseClick = { viewModel.onTrackPlayPauseClick() },
+        onNavigateBack = onNavigateBack,
         onNavigateToAlbumMetadata = onNavigateToAlbumMetadata,
         onNavigateToAlbumDelete = onNavigateToAlbumDelete,
         onNavigateToArtistMetadata = onNavigateToArtistMetadata,
@@ -77,11 +80,11 @@ fun AlbumScreen(
 @Composable
 fun AlbumScreen(
     uiState: AlbumUiState,
-    albumIdValue: String = "",
-    onNavigateBack: () -> Unit = {},
     onAlbumPlayPauseClick: () -> Unit,
     onTrackClick: (TrackUi) -> Unit,
     onTrackPlayPauseClick: (TrackUi) -> Unit,
+    modifier: Modifier = Modifier,
+    onNavigateBack: () -> Unit = {},
     onNavigateToAlbumMetadata: () -> Unit = {},
     onNavigateToAlbumDelete: (displayName: String) -> Unit = {},
     onNavigateToArtistMetadata: (artistId: String) -> Unit = {},
@@ -89,15 +92,18 @@ fun AlbumScreen(
     onNavigateToTrackMetadata: (trackId: String) -> Unit = {},
     onNavigateToTrackDelete: (trackId: String, displayName: String) -> Unit = { _, _ -> },
 ) {
-    LaunchedEffect(uiState) {
-        if (uiState is AlbumUiState.NotFound) onNavigateBack()
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    SideEffect(uiState) {
+        if (uiState is AlbumUiState.NotFound) currentOnNavigateBack()
     }
-    Surface {
+    Surface(
+        modifier = modifier
+            .fillMaxSize(),
+    ) {
         when (uiState) {
             AlbumUiState.Loading, AlbumUiState.NotFound -> {}
             is AlbumUiState.Success -> LoadedContent(
                 state = uiState,
-                albumIdValue = albumIdValue,
                 onAlbumPlayPauseClick = onAlbumPlayPauseClick,
                 onTrackClick = onTrackClick,
                 onTrackPlayPauseClick = onTrackPlayPauseClick,
@@ -115,7 +121,6 @@ fun AlbumScreen(
 @Composable
 private fun LoadedContent(
     state: AlbumUiState.Success,
-    albumIdValue: String,
     onAlbumPlayPauseClick: () -> Unit,
     onTrackClick: (TrackUi) -> Unit,
     onTrackPlayPauseClick: (TrackUi) -> Unit,
@@ -129,12 +134,12 @@ private fun LoadedContent(
     BoxWithConstraints {
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.small),
+            verticalArrangement = Arrangement.spacedBy(PaletteTheme.semantic.dimension.spacing.small),
             contentPadding = WindowInsets.safeDrawing.asPaddingValues().plus(
                 mediaControlSheetPaddingValues(state.isMediaItemLoaded),
             ),
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             item {
                 MediaItemArtwork(
@@ -143,9 +148,9 @@ private fun LoadedContent(
                         .heightIn(
                             max = with(LocalDensity.current) {
                                 (this@BoxWithConstraints.constraints.maxHeight / 2f).toDp()
-                            }
+                            },
                         )
-                        .aspectRatio(1f)
+                        .aspectRatio(1f),
                 )
             }
             item {
@@ -163,9 +168,10 @@ private fun LoadedContent(
                     onArtistsLongClick = { offset ->
                         state.artists.firstOrNull()?.let { artist ->
                             artistOptionsTouchOffset = offset
-                            artistOptionsItem = Pair(artist.id.value, artist.name ?: "")
+                            artistOptionsItem = Pair(artist.id.value, artist.name.orEmpty())
                         }
                     },
+                    style = PaletteTheme.component.media.titleArtistBlock,
                     titleOverlay = {
                         AlbumContextMenu(
                             expanded = albumOptionsExpanded,
@@ -188,7 +194,7 @@ private fun LoadedContent(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = PaletteTheme.spacing.small)
+                        .padding(vertical = PaletteTheme.semantic.dimension.spacing.small),
                 )
             }
             item {
@@ -197,13 +203,14 @@ private fun LoadedContent(
                     isEnabled = state.isAlbumPlayable,
                     onClick = onAlbumPlayPauseClick,
                     modifier = Modifier
-                        .size(72.dp)
-                        .padding(vertical = PaletteTheme.spacing.small)
+                        .size(PaletteTheme.component.media.playPauseButtonSizePrimary)
+                        .padding(vertical = PaletteTheme.semantic.dimension.spacing.small),
+                    style = PaletteTheme.component.media.playPauseButton,
                 )
             }
             items(
-                state.tracks,
-                key = { it.track.id.value }
+                items = state.tracks,
+                key = { it.track.id.value },
             ) { trackUi ->
                 var trackOptionsExpanded by remember { mutableStateOf(false) }
                 var trackOptionsTouchOffset by remember { mutableStateOf(Offset.Zero) }
@@ -217,6 +224,7 @@ private fun LoadedContent(
                         isPlaying = trackUi.isPlaying,
                         onClick = { onTrackClick(trackUi) },
                         onPlayPauseClick = { onTrackPlayPauseClick(trackUi) },
+                        style = PaletteTheme.component.media.trackListItem,
                         onLongClick = { offset ->
                             trackOptionsTouchOffset = offset
                             trackOptionsExpanded = true
@@ -244,7 +252,7 @@ private fun Preview() {
             TrackUi(
                 track = albumTrack.track,
                 trackNumber = albumTrack.trackNumber,
-                subtitle = album.artists.joinToString { it.name ?: "" },
+                subtitle = album.artists.joinToString { it.name.orEmpty() },
                 isLoaded = index == 1,
                 isPlaying = index == 1,
                 isPlayable = true,

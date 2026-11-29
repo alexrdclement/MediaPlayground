@@ -11,12 +11,10 @@ class ArtistMediaStoreImpl @Inject constructor(
     private val localArtistDataStore: LocalArtistDataStore,
 ) : ArtistMediaStore {
 
-    override suspend fun getArtistByName(name: String): Artist? =
-        localArtistDataStore.getArtistByName(name)
+    override suspend fun getArtistByName(name: String): Artist? = localArtistDataStore.getArtistByName(name)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun put(artist: Artist) =
-        localArtistDataStore.put(artist)
+    override suspend fun put(artist: Artist) = localArtistDataStore.put(artist)
 
     context(scope: MediaStoreTransactionScope)
     override suspend fun getArtistAlbumCount(artistId: ArtistId) =

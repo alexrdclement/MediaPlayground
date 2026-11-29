@@ -12,7 +12,6 @@ import com.alexrdclement.mediaplayground.database.converter.MediaItemTypeConvert
 import com.alexrdclement.mediaplayground.database.converter.MediaTypeConverter
 import com.alexrdclement.mediaplayground.database.dao.AlbumArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumDao
-import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumTrackDao
 import com.alexrdclement.mediaplayground.database.dao.ArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AudioAssetArtistDao
@@ -27,12 +26,12 @@ import com.alexrdclement.mediaplayground.database.dao.MediaAssetDao
 import com.alexrdclement.mediaplayground.database.dao.MediaAssetSyncStateDao
 import com.alexrdclement.mediaplayground.database.dao.MediaCollectionDao
 import com.alexrdclement.mediaplayground.database.dao.MediaItemDao
+import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.SimpleAlbumDao
 import com.alexrdclement.mediaplayground.database.dao.TrackClipDao
 import com.alexrdclement.mediaplayground.database.dao.TrackDao
 import com.alexrdclement.mediaplayground.database.model.Album
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.AlbumTrackCrossRef
 import com.alexrdclement.mediaplayground.database.model.Artist
 import com.alexrdclement.mediaplayground.database.model.AudioAsset
@@ -44,6 +43,7 @@ import com.alexrdclement.mediaplayground.database.model.MediaAsset
 import com.alexrdclement.mediaplayground.database.model.MediaAssetSyncStateEntity
 import com.alexrdclement.mediaplayground.database.model.MediaCollection
 import com.alexrdclement.mediaplayground.database.model.MediaItem
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.Track
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 

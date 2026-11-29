@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import coil3.compose.AsyncImage
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
-import com.alexrdclement.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.PaletteTheme
 
 @Composable
 fun MediaItemArtwork(
@@ -18,9 +18,9 @@ fun MediaItemArtwork(
             model = uri,
             contentDescription = null,
             modifier = modifier
-                .alpha(if (isEnabled) 1f else PaletteTheme.colorScheme.disabledContentAlpha)
+                .alpha(if (isEnabled) 1f else PaletteTheme.semantic.color.disabledContentAlpha),
         )
     } else {
-        // TODO: fallback image
+        // No fallback image yet; nothing is drawn when imageUrl is null.
     }
 }

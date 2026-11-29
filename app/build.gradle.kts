@@ -1,8 +1,8 @@
 plugins {
     id(libs.plugins.mediaplayground.android.feature.get().pluginId)
-    id(libs.plugins.alexrdclement.android.library.compose.get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.compose.get().pluginId)
     alias(libs.plugins.metro)
-    id(libs.plugins.alexrdclement.kotlin.serialization.get().pluginId)
+    id(libs.plugins.embarrasdf.kotlin.serialization.get().pluginId)
 }
 
 android {
@@ -15,12 +15,12 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.logger.impl)
     implementation(libs.palette.components)
     implementation(libs.palette.navigation)
     implementation(libs.palette.theme)
+    implementation(libs.palette.theme.components)
     implementation(libs.trace)
     implementation(libs.uievent)
 

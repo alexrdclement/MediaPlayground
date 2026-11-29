@@ -11,14 +11,11 @@ class TrackMediaStoreImpl @Inject constructor(
     private val localTrackDataStore: LocalTrackDataStore,
 ) : TrackMediaStore {
 
-    override fun getTrackFlow(id: TrackId) =
-        localTrackDataStore.getTrackFlow(id)
+    override fun getTrackFlow(id: TrackId) = localTrackDataStore.getTrackFlow(id)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun put(albumTrack: AlbumTrack) =
-        localTrackDataStore.put(albumTrack)
+    override suspend fun put(albumTrack: AlbumTrack) = localTrackDataStore.put(albumTrack)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun delete(trackId: TrackId) =
-        localTrackDataStore.delete(trackId)
+    override suspend fun delete(trackId: TrackId) = localTrackDataStore.delete(trackId)
 }

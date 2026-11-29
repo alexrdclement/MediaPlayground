@@ -15,14 +15,12 @@ class ImageRepositoryImpl @Inject constructor(
     private val mediaAssetImporter: MediaAssetImporter,
 ) : ImageRepository {
 
-    override fun getImageFlow(imageId: ImageId): Flow<Image?> =
-        localImageDataStore.getImageFlow(imageId)
+    override fun getImageFlow(imageId: ImageId): Flow<Image?> = localImageDataStore.getImageFlow(imageId)
 
     override fun getImagePagingData(config: PagingConfig): Flow<PagingData<Image>> =
         localImageDataStore.getImagePagingData(config)
 
-    override fun getImageCountFlow(): Flow<Int> =
-        localImageDataStore.getImageCountFlow()
+    override fun getImageCountFlow(): Flow<Int> = localImageDataStore.getImageCountFlow()
 
     override suspend fun import(uris: List<Uri>) {
         uris.forEach { mediaAssetImporter.import(it) }
@@ -32,9 +30,10 @@ class ImageRepositoryImpl @Inject constructor(
         localImageDataStore.put(images = images)
     }
 
-    override suspend fun updateImageNotes(id: ImageId, notes: String?) =
-        localImageDataStore.updateImageNotes(id, notes)
+    override suspend fun updateImageNotes(
+        id: ImageId,
+        notes: String?,
+    ) = localImageDataStore.updateImageNotes(id, notes)
 
-    override suspend fun delete(id: ImageId) =
-        localImageDataStore.delete(id)
+    override suspend fun delete(id: ImageId) = localImageDataStore.delete(id)
 }

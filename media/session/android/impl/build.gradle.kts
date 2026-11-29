@@ -1,10 +1,10 @@
 plugins {
-    id(libs.plugins.alexrdclement.android.library.asProvider().get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.asProvider().get().pluginId)
     alias(libs.plugins.metro)
 }
 
 android {
-    namespace = "com.alexrdclement.mediaplayground.media.session"
+    namespace = "com.alexrdclement.mediaplayground.media.session.android.impl"
 }
 
 dependencies {

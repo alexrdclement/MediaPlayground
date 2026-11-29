@@ -13,8 +13,8 @@ import androidx.room.PrimaryKey
             parentColumns = ["id"],
             childColumns = ["id"],
             onDelete = ForeignKey.CASCADE,
-        )
-    ]
+        ),
+    ],
 )
 data class AudioAsset(
     @PrimaryKey

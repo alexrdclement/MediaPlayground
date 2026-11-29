@@ -6,8 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeCompleteAlbum1
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.CompleteAlbum
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import com.alexrdclement.mediaplayground.database.model.id
 import kotlinx.coroutines.test.runTest
@@ -71,7 +71,9 @@ class CompleteAudioAlbumDaoTest {
         for (completeImage in simpleAlbum.images) {
             mediaAssetDao.insert(completeImage.mediaAsset)
             imageAssetDao.insert(completeImage.imageAsset)
-            mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id))
+            mediaItemImageDao.insert(
+                MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id),
+            )
         }
         for (completeTrack in completeAlbum.tracks) {
             trackDao.insert(completeTrack.track)
@@ -90,7 +92,7 @@ class CompleteAudioAlbumDaoTest {
                         startSampleInTrack = completeTrackClip.trackClipCrossRef.startSampleInTrack,
                         createdAt = completeTrackClip.trackClipCrossRef.createdAt,
                         modifiedAt = completeTrackClip.trackClipCrossRef.modifiedAt,
-                    )
+                    ),
                 )
             }
         }

@@ -12,18 +12,14 @@ class AudioAssetRepositoryImpl @Inject constructor(
     private val localAudioAssetStore: LocalAudioAssetStore,
 ) : AudioAssetRepository {
 
-    override fun getFlow(id: AudioAssetId): Flow<AudioAsset?> =
-        localAudioAssetStore.getFlow(id)
+    override fun getFlow(id: AudioAssetId): Flow<AudioAsset?> = localAudioAssetStore.getFlow(id)
 
     override fun getPagingData(config: PagingConfig): Flow<PagingData<AudioAsset>> =
         localAudioAssetStore.getPagingData(config)
 
-    override fun getCountFlow(): Flow<Int> =
-        localAudioAssetStore.getCountFlow()
+    override fun getCountFlow(): Flow<Int> = localAudioAssetStore.getCountFlow()
 
-    override suspend fun put(audioAsset: AudioAsset) =
-        localAudioAssetStore.put(audioAsset)
+    override suspend fun put(audioAsset: AudioAsset) = localAudioAssetStore.put(audioAsset)
 
-    override suspend fun delete(id: AudioAssetId) =
-        localAudioAssetStore.delete(id)
+    override suspend fun delete(id: AudioAssetId) = localAudioAssetStore.delete(id)
 }

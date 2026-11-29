@@ -43,7 +43,10 @@ class ClipDaoTest {
         db.close()
     }
 
-    private fun assertClipEquals(expected: Clip, actual: Clip?) {
+    private fun assertClipEquals(
+        expected: Clip,
+        actual: Clip?,
+    ) {
         assertNotNull(actual)
         assertEquals(expected, actual)
     }
@@ -126,5 +129,4 @@ class ClipDaoTest {
         assertNotNull(result)
         assertEquals("Updated Title", result.title)
     }
-
 }

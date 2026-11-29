@@ -60,14 +60,20 @@ class LocalClipDataStore @Inject constructor(
         )
     }
 
-    suspend fun updateClipTitle(id: ClipId, title: String) = databaseTransactionRunner.run {
+    suspend fun updateClipTitle(
+        id: ClipId,
+        title: String,
+    ) = databaseTransactionRunner.run {
         updateClip(
             id = id.value,
             title = title,
         )
     }
 
-    suspend fun delete(id: ClipId, policy: DeleteClipPolicy = DeleteClipPolicy()) = databaseTransactionRunner.run {
+    suspend fun delete(
+        id: ClipId,
+        policy: DeleteClipPolicy = DeleteClipPolicy(),
+    ) = databaseTransactionRunner.run {
         deleteClip(id = id.value, policy = policy)
     }
 }

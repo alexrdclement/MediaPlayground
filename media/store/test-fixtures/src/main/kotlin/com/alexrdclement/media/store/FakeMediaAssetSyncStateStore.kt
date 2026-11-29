@@ -7,7 +7,10 @@ import com.alexrdclement.mediaplayground.media.store.MediaAssetSyncStateStore
 class FakeMediaAssetSyncStateStore : MediaAssetSyncStateStore {
     val states = mutableMapOf<MediaAssetId, MediaAssetSyncState>()
 
-    override suspend fun upsert(id: MediaAssetId, syncState: MediaAssetSyncState) {
+    override suspend fun upsert(
+        id: MediaAssetId,
+        syncState: MediaAssetSyncState,
+    ) {
         states[id] = syncState
     }
 

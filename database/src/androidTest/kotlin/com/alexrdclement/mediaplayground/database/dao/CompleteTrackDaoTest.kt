@@ -6,8 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeCompleteTrack1
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.CompleteTrack
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import com.alexrdclement.mediaplayground.database.model.id
 import kotlinx.coroutines.test.runTest
@@ -74,7 +74,9 @@ class CompleteTrackDaoTest {
             for (completeImage in simpleAlbum.images) {
                 mediaAssetDao.insert(completeImage.mediaAsset)
                 imageAssetDao.insert(completeImage.imageAsset)
-                mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id))
+                mediaItemImageDao.insert(
+                    MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id),
+                )
             }
             albumTrackDao.insert(albumRef.albumTrackCrossRef)
         }
@@ -90,7 +92,7 @@ class CompleteTrackDaoTest {
                     startSampleInTrack = completeTrackClip.trackClipCrossRef.startSampleInTrack,
                     createdAt = completeTrackClip.trackClipCrossRef.createdAt,
                     modifiedAt = completeTrackClip.trackClipCrossRef.modifiedAt,
-                )
+                ),
             )
         }
     }

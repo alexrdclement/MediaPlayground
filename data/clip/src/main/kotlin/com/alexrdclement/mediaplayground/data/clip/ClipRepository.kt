@@ -12,6 +12,9 @@ interface ClipRepository {
     fun getClipPagingData(config: PagingConfig): Flow<PagingData<AudioClip>>
     fun getClipCountFlow(): Flow<Int>
     suspend fun put(clip: AudioClip)
-    suspend fun update(id: ClipId, title: String)
+    suspend fun update(
+        id: ClipId,
+        title: String,
+    )
     suspend fun delete(id: ClipId)
 }

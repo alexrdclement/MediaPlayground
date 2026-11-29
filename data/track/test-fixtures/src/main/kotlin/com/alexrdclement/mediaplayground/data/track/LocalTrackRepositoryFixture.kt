@@ -13,14 +13,9 @@ class LocalTrackRepositoryFixture(
     val trackDataStoreFixture: LocalTrackDataStoreFixture = LocalTrackDataStoreFixture(),
 ) {
     private val trackImporter = object : AlbumTrackImporter {
-        override suspend fun import(
-            uri: Uri,
-        ): Result<AlbumTrack, MediaImportError> =
-            TODO("Not implemented in fixture")
+        override suspend fun import(uri: Uri): Result<AlbumTrack, MediaImportError> = TODO("Not implemented in fixture")
 
-        override suspend fun import(
-            uris: List<Uri>,
-        ): Map<Uri, Result<AlbumTrack, MediaImportError>> =
+        override suspend fun import(uris: List<Uri>): Map<Uri, Result<AlbumTrack, MediaImportError>> =
             TODO("Not implemented in fixture")
     }
 
@@ -35,19 +30,31 @@ class LocalTrackRepositoryFixture(
         localAudioAlbumDataStore = trackDataStoreFixture.localAudioAlbumDataStore,
     )
 
-    suspend fun putTrack(albumTrack: AlbumTrack, simpleAlbum: SimpleAlbum) {
+    suspend fun putTrack(
+        albumTrack: AlbumTrack,
+        simpleAlbum: SimpleAlbum,
+    ) {
         trackDataStoreFixture.putTrack(albumTrack, simpleAlbum)
     }
 
-    suspend fun putTracks(albumTracks: List<AlbumTrack>, simpleAlbum: SimpleAlbum) {
+    suspend fun putTracks(
+        albumTracks: List<AlbumTrack>,
+        simpleAlbum: SimpleAlbum,
+    ) {
         trackDataStoreFixture.putTracks(albumTracks, simpleAlbum)
     }
 
-    suspend fun deleteTrack(albumTrack: AlbumTrack, simpleAlbum: SimpleAlbum) {
+    suspend fun deleteTrack(
+        albumTrack: AlbumTrack,
+        simpleAlbum: SimpleAlbum,
+    ) {
         trackDataStoreFixture.deleteTrack(albumTrack, simpleAlbum)
     }
 
-    suspend fun deleteTracks(albumTracks: List<AlbumTrack>, simpleAlbum: SimpleAlbum) {
+    suspend fun deleteTracks(
+        albumTracks: List<AlbumTrack>,
+        simpleAlbum: SimpleAlbum,
+    ) {
         trackDataStoreFixture.deleteTracks(albumTracks, simpleAlbum)
     }
 }

@@ -11,14 +11,11 @@ class AudioAssetStoreImpl @Inject constructor(
     private val localAudioAssetStore: LocalAudioAssetStore,
 ) : AudioAssetStore {
 
-    override suspend fun getByFileName(fileName: String): AudioAsset? =
-        localAudioAssetStore.getByFileName(fileName)
+    override suspend fun getByFileName(fileName: String): AudioAsset? = localAudioAssetStore.getByFileName(fileName)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun put(audioAsset: AudioAsset) =
-        localAudioAssetStore.put(audioAsset)
+    override suspend fun put(audioAsset: AudioAsset) = localAudioAssetStore.put(audioAsset)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun delete(id: AudioAssetId) =
-        localAudioAssetStore.delete(id)
+    override suspend fun delete(id: AudioAssetId) = localAudioAssetStore.delete(id)
 }

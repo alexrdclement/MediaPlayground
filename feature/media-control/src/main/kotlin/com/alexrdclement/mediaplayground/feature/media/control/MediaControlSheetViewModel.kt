@@ -2,8 +2,6 @@ package com.alexrdclement.mediaplayground.feature.media.control
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alexrdclement.logging.Logger
-import com.alexrdclement.logging.error
 import com.alexrdclement.mediaplayground.media.engine.PlaybackRateState
 import com.alexrdclement.mediaplayground.media.engine.PlayheadState
 import com.alexrdclement.mediaplayground.media.engine.PlaylistError
@@ -20,6 +18,8 @@ import com.alexrdclement.mediaplayground.media.session.playlistState
 import com.alexrdclement.mediaplayground.media.session.timelineState
 import com.alexrdclement.mediaplayground.media.session.transportState
 import com.alexrdclement.mediaplayground.ui.model.MediaItemUi
+import com.embarrasdf.logging.Logger
+import com.embarrasdf.logging.error
 import dev.zacsweers.metro.Inject
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -41,31 +41,51 @@ class MediaControlSheetViewModel @Inject constructor(
 ) : ViewModel() {
 
     private companion object {
-        private const val tag = "MediaControlSheetViewModel"
-        private const val onAlbumPlayPauseClickTag = "$tag#onAlbumPlayPauseClick"
+        private const val Tag = "MediaControlSheetViewModel"
+        private const val OnAlbumPlayPauseClickTag = "$Tag#onAlbumPlayPauseClick"
     }
 
     val transportState = mediaSessionState.transportState
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TransportState.Stopped)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TransportState.Stopped,
+        )
 
     private val isPlaying = transportState
         .map { it == TransportState.Playing }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false,
+        )
 
     val playheadState: StateFlow<PlayheadState?> = mediaSessionState.playheadState
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null,
+        )
 
     val timelineState = mediaSessionState.timelineState
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TimelineState(duration = null))
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TimelineState(duration = null),
+        )
 
     val playbackRateState = mediaSessionState.playbackRateState
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlaybackRateState())
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PlaybackRateState(),
+        )
 
     val loadedMediaItem = mediaSessionState.loadedMediaItem
         .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            null,
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null,
         )
 
     val playlist: StateFlow<PersistentList<MediaItemUi>> = combine(
@@ -82,9 +102,9 @@ class MediaControlSheetViewModel @Inject constructor(
         }.toPersistentList()
     }
         .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            persistentListOf(),
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = persistentListOf(),
         )
 
     val loadedMediaItemIndex: Int?
@@ -142,7 +162,7 @@ class MediaControlSheetViewModel @Inject constructor(
                     }
                 }
             } catch (e: PlaylistError) {
-                logger.error(tag = onAlbumPlayPauseClickTag) {
+                logger.error(tag = OnAlbumPlayPauseClickTag) {
                     MediaControlSheetError.PlaylistError(e)
                 }
             }

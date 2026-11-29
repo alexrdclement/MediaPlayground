@@ -36,7 +36,7 @@ class FakeSimpleAlbumDao(
                 mediaCollection = mediaCollection,
                 artists = artists.filter { artist ->
                     albumArtists.contains(
-                        AlbumArtistCrossRef(album.id, artist.id)
+                        AlbumArtistCrossRef(albumId = album.id, artistId = artist.id),
                     )
                 },
                 images = imageDao.images.value
@@ -52,7 +52,10 @@ class FakeSimpleAlbumDao(
         }
     }
 
-    override suspend fun getAlbumByTitleAndArtistId(title: String, artistId: String): SimpleAlbum? {
+    override suspend fun getAlbumByTitleAndArtistId(
+        title: String,
+        artistId: String,
+    ): SimpleAlbum? {
         return albums.firstOrNull()?.find {
             it.mediaItem.title == title && it.artists.any { it.id == artistId }
         }

@@ -1,6 +1,7 @@
 package com.alexrdclement.mediaplayground.database.mapping
 
 import com.alexrdclement.mediaplayground.database.model.MediaCollectionType
+import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaItemType
 import com.alexrdclement.mediaplayground.database.model.id
 import com.alexrdclement.mediaplayground.media.model.AlbumTrack
@@ -12,7 +13,6 @@ import kotlin.time.Clock
 import com.alexrdclement.mediaplayground.database.model.Album as AlbumEntity
 import com.alexrdclement.mediaplayground.database.model.CompleteAlbum as CompleteAlbumEntity
 import com.alexrdclement.mediaplayground.database.model.MediaCollection as MediaCollectionEntity
-import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.SimpleAlbum as SimpleAlbumEntity
 
 fun SimpleAlbum.toMediaCollectionEntity(): MediaCollectionEntity {
@@ -52,11 +52,17 @@ fun CompleteAlbumEntity.toAlbum(): AudioAlbum {
     val albumId = AudioAlbumId(this.id)
     val orderedAudioTracks = orderedTracks.map { it.toAudioTrack() }
     val albumArtists = simpleAlbum.artists.map { it.toArtist() }.toPersistentList()
-    val artists = if (albumArtists.isNotEmpty()) albumArtists
-                  else orderedAudioTracks.flatMap { it.artists }.distinct().toPersistentList()
+    val artists = if (albumArtists.isNotEmpty()) {
+        albumArtists
+    } else {
+        orderedAudioTracks.flatMap { it.artists }.distinct().toPersistentList()
+    }
     val albumImages = simpleAlbum.images.map { it.toImage() }.toPersistentList()
-    val images = if (albumImages.isNotEmpty()) albumImages
-                 else orderedAudioTracks.flatMap { it.images }.distinct().toPersistentList()
+    val images = if (albumImages.isNotEmpty()) {
+        albumImages
+    } else {
+        orderedAudioTracks.flatMap { it.images }.distinct().toPersistentList()
+    }
     return AudioAlbum(
         id = albumId,
         title = simpleAlbum.mediaItem.title,

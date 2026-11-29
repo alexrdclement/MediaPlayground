@@ -1,8 +1,8 @@
 package com.alexrdclement.mediaplayground.database.fakes
 
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.CompleteImageAsset
 import com.alexrdclement.mediaplayground.database.model.ImageAsset
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 
 val FakeImageAsset1 = ImageAsset(
     id = "image-1",

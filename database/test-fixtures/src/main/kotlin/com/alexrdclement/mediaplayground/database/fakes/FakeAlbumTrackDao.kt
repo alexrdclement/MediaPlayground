@@ -22,7 +22,10 @@ class FakeAlbumTrackDao : AlbumTrackDao {
         return albumTrackRefs.value.filter { it.trackId == trackId }.map { it.albumId }
     }
 
-    override suspend fun updateTrackNumber(trackId: String, trackNumber: Int?) {
+    override suspend fun updateTrackNumber(
+        trackId: String,
+        trackNumber: Int?,
+    ) {
         albumTrackRefs.value = albumTrackRefs.value.map { ref ->
             if (ref.trackId == trackId) ref.copy(trackNumber = trackNumber) else ref
         }

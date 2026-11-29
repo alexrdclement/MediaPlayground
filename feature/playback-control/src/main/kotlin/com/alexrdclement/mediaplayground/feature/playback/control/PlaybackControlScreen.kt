@@ -4,21 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alexrdclement.palette.components.layout.dialog.DialogContent
+import com.embarrasdf.palette.components.layout.dialog.DialogContent
+import com.embarrasdf.palette.theme.PaletteTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
-fun PlaybackControlScreen(
-    onDismissRequest: () -> Unit,
-) {
-    val viewModel = metroViewModel<PlaybackControlViewModel>()
+fun PlaybackControlScreen(viewModel: PlaybackControlViewModel = metroViewModel()) {
     val rateControl by viewModel.rateControl.collectAsStateWithLifecycle()
     val pitchControl by viewModel.pitchControl.collectAsStateWithLifecycle()
 
     PlaybackControlDialogContent(
         rateControl = rateControl,
         pitchControl = pitchControl,
-        onDismissRequest = onDismissRequest,
         onRateDecrease = viewModel::onRateDecrease,
         onRateIncrease = viewModel::onRateIncrease,
         onPitchDecrease = viewModel::onPitchDecrease,
@@ -30,7 +27,6 @@ fun PlaybackControlScreen(
 fun PlaybackControlDialogContent(
     rateControl: PlaybackRateControl,
     pitchControl: PlaybackPitchControl,
-    onDismissRequest: () -> Unit,
     onRateDecrease: () -> Unit,
     onRateIncrease: () -> Unit,
     onPitchDecrease: () -> Unit,
@@ -40,6 +36,7 @@ fun PlaybackControlDialogContent(
     DialogContent(
         title = "Playback",
         modifier = modifier,
+        style = PaletteTheme.component.layout.dialogContent,
     ) {
         NudgeControlRow(
             label = "Speed",

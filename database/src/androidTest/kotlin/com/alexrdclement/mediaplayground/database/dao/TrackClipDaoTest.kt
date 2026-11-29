@@ -6,12 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset1
-import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAudioAsset2
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip1
 import com.alexrdclement.mediaplayground.database.fakes.FakeClip2
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetRecord2
+import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrack1
 import com.alexrdclement.mediaplayground.database.fakes.FakeTrack2
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
@@ -70,7 +70,7 @@ class TrackClipDaoTest {
                 trackId = FakeTrack1.id,
                 clipId = FakeClip1.id,
                 startSampleInTrack = 0L,
-            )
+            ),
         )
 
         val result = trackClipDao.getClipIdsForTrack(FakeTrack1.id)

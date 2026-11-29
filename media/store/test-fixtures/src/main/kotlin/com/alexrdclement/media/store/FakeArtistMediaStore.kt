@@ -9,8 +9,7 @@ class FakeArtistMediaStore : ArtistMediaStore {
 
     private val artists = mutableMapOf<ArtistId, Artist>()
 
-    override suspend fun getArtistByName(name: String): Artist? =
-        artists.values.find { it.name == name }
+    override suspend fun getArtistByName(name: String): Artist? = artists.values.find { it.name == name }
 
     context(scope: MediaStoreTransactionScope)
     override suspend fun getArtistAlbumCount(artistId: ArtistId): Int = 0

@@ -14,11 +14,10 @@ class MediaCollectionRepositoryImpl @Inject constructor(
     private val localTrackDataStore: LocalTrackDataStore,
 ) : MediaCollectionRepository {
 
-    override fun getMediaCollectionFlow(id: MediaCollectionId): Flow<MediaCollection<*>?> =
-        when (id) {
-            is AlbumId -> localAudioAlbumDataStore.getAlbumFlow(id)
-            is TrackId -> localTrackDataStore.getTrackFlow(id)
-        }
+    override fun getMediaCollectionFlow(id: MediaCollectionId): Flow<MediaCollection<*>?> = when (id) {
+        is AlbumId -> localAudioAlbumDataStore.getAlbumFlow(id)
+        is TrackId -> localTrackDataStore.getTrackFlow(id)
+    }
 
     override suspend fun delete(id: MediaCollectionId) = when (id) {
         is AlbumId -> localAudioAlbumDataStore.delete(id)

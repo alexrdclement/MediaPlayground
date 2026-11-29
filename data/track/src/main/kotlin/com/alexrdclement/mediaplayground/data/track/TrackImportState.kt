@@ -1,12 +1,12 @@
 package com.alexrdclement.mediaplayground.data.track
 
-import com.alexrdclement.logging.Loggable
 import com.alexrdclement.mediaplayground.media.mediaimport.model.MediaImportError
 import com.alexrdclement.mediaplayground.media.model.AlbumTrack
+import com.embarrasdf.logging.Loggable
 
-sealed class TrackImportState {
-    object InProgress : TrackImportState()
-    data class Completed(val result: TrackImportResult) : TrackImportState()
+sealed interface TrackImportState {
+    object InProgress : TrackImportState
+    data class Completed(val result: TrackImportResult) : TrackImportState
 }
 
 sealed class TrackImportResult : Loggable {

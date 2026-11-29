@@ -17,5 +17,4 @@ data class AudioAlbum(
     val notes: String?,
     override val createdAt: Instant,
     override val modifiedAt: Instant,
-) : AudioCollection<AlbumTrack> {
-}
+) : AudioCollection<AlbumTrack>

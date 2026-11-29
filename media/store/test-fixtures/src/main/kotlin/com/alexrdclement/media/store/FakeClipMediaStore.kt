@@ -12,8 +12,7 @@ class FakeClipMediaStore : ClipMediaStore {
 
     override suspend fun get(id: ClipId): AudioClip? = clips[id]
 
-    override suspend fun getByMediaAssetId(id: MediaAssetId): AudioClip? =
-        clips.values.find { it.mediaAsset.id == id }
+    override suspend fun getByMediaAssetId(id: MediaAssetId): AudioClip? = clips.values.find { it.mediaAsset.id == id }
 
     context(scope: MediaStoreTransactionScope)
     override suspend fun put(clip: AudioClip) {

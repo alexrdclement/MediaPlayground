@@ -14,8 +14,7 @@ class FakeTrackMediaStore : TrackMediaStore {
 
     private val tracksFlow = MutableStateFlow<Map<TrackId, Track>>(emptyMap())
 
-    override fun getTrackFlow(id: TrackId): Flow<Track?> =
-        tracksFlow.map { it[id] }
+    override fun getTrackFlow(id: TrackId): Flow<Track?> = tracksFlow.map { it[id] }
 
     context(scope: MediaStoreTransactionScope)
     override suspend fun put(albumTrack: AlbumTrack) {

@@ -134,7 +134,7 @@ class ImageImporterImpl(
                     uri = uri,
                     originUri = MediaAssetOriginUri.AndroidContentUri(""),
                     mediaMetadata = metadata,
-                )
+                ),
             )
         } catch (e: Throwable) {
             ensureActive()
@@ -143,18 +143,13 @@ class ImageImporterImpl(
     }
 
     context(context: MediaStoreTransactionScope)
-    internal suspend fun importImageTransaction(
-        image: Image,
-    ): Result<Image, MediaImportError> {
+    internal suspend fun importImageTransaction(image: Image): Result<Image, MediaImportError> {
         imageMediaStore.put(setOf(image))
         return Result.Success(image)
     }
 
     context(context: MediaStoreTransactionScope)
-    internal suspend fun importImagesTransaction(
-        image: Set<Image>,
-    ) = imageMediaStore.put(image)
-
+    internal suspend fun importImagesTransaction(image: Set<Image>) = imageMediaStore.put(image)
 }
 
 internal data class ImageCopyResult(

@@ -3,23 +3,23 @@ package com.alexrdclement.media.mediaimport.fixtures
 import com.alexrdclement.media.metadata.FakeMediaMetadataRetriever
 import com.alexrdclement.media.store.FakeAlbumMediaStore
 import com.alexrdclement.media.store.FakeArtistMediaStore
+import com.alexrdclement.media.store.FakeAudioAssetStore
 import com.alexrdclement.media.store.FakeClipMediaStore
 import com.alexrdclement.media.store.FakeContentUriReader
 import com.alexrdclement.media.store.FakeFileWriter
 import com.alexrdclement.media.store.FakeImageMediaStore
-import com.alexrdclement.media.store.FakeAudioAssetStore
 import com.alexrdclement.media.store.FakeMediaAssetStore
 import com.alexrdclement.media.store.FakeMediaAssetSyncStateStore
 import com.alexrdclement.media.store.FakeMediaStoreTransactionRunner
 import com.alexrdclement.media.store.FakePathProvider
 import com.alexrdclement.media.store.FakeTrackMediaStore
 import com.alexrdclement.mediaplayground.media.mediaimport.AlbumImporterImpl
+import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.ArtistImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.AudioAssetImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.ClipImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.ImageImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.MediaAssetImporterImpl
-import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporterImpl
 
 class MediaImporterFixture(
     val mediaMetadataRetriever: FakeMediaMetadataRetriever = FakeMediaMetadataRetriever(),
@@ -63,7 +63,6 @@ class MediaImporterFixture(
             trackImporter = lazy { trackImporter },
         )
     }
-
 
     val clipImporter: ClipImporterImpl by lazy {
         ClipImporterImpl(

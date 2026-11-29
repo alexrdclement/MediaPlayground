@@ -12,10 +12,8 @@ class ImageMediaStoreImpl @Inject constructor(
     private val localImageDataStore: LocalImageDataStore,
 ) : ImageMediaStore {
 
-    override fun getImageFlow(imageId: ImageId): Flow<Image?> =
-        localImageDataStore.getImageFlow(imageId)
+    override fun getImageFlow(imageId: ImageId): Flow<Image?> = localImageDataStore.getImageFlow(imageId)
 
     context(scope: MediaStoreTransactionScope)
-    override suspend fun put(images: Set<Image>) =
-        localImageDataStore.put(images)
+    override suspend fun put(images: Set<Image>) = localImageDataStore.put(images)
 }

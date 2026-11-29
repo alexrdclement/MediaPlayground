@@ -11,9 +11,9 @@ import com.alexrdclement.mediaplayground.database.transaction.updateArtist
 import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.ArtistId
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
 
 class LocalArtistDataStore @Inject constructor(
     private val artistDao: ArtistDao,
@@ -52,7 +52,7 @@ class LocalArtistDataStore @Inject constructor(
 
     suspend fun updateArtistNotes(
         artistId: ArtistId,
-        notes: String?
+        notes: String?,
     ) = databaseTransactionRunner.run {
         val artist = artistDao.getArtist(artistId.value) ?: return@run
         updateArtist(artist = artist.copy(notes = notes, modifiedAt = Clock.System.now()))

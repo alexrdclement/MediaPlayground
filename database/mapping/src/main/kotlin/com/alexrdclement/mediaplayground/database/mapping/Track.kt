@@ -1,6 +1,7 @@
 package com.alexrdclement.mediaplayground.database.mapping
 
 import com.alexrdclement.mediaplayground.database.model.MediaCollectionType
+import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaItemType
 import com.alexrdclement.mediaplayground.media.model.AudioTrack
 import com.alexrdclement.mediaplayground.media.model.TrackId
@@ -8,7 +9,6 @@ import com.alexrdclement.mediaplayground.media.model.toKotlinDuration
 import kotlinx.collections.immutable.toPersistentList
 import com.alexrdclement.mediaplayground.database.model.CompleteTrack as CompleteTrackEntity
 import com.alexrdclement.mediaplayground.database.model.MediaCollection as MediaCollectionEntity
-import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.Track as TrackEntity
 
 fun AudioTrack.toTrackEntity(): TrackEntity {

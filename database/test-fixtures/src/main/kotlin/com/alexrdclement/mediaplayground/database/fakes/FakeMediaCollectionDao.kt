@@ -8,8 +8,7 @@ class FakeMediaCollectionDao : MediaCollectionDao {
 
     val mediaCollections = MutableStateFlow(emptySet<MediaCollection>())
 
-    override suspend fun getMediaCollection(id: String): MediaCollection? =
-        mediaCollections.value.find { it.id == id }
+    override suspend fun getMediaCollection(id: String): MediaCollection? = mediaCollections.value.find { it.id == id }
 
     override suspend fun insert(vararg mediaCollection: MediaCollection) {
         for (mc in mediaCollection) {

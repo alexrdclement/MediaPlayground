@@ -35,9 +35,7 @@ class AlbumTrackImporterImpl(
     private val transactionRunner: MediaStoreTransactionRunner,
 ) : AlbumTrackImporter {
 
-    override suspend fun import(
-        uri: Uri,
-    ): Result<AlbumTrack, MediaImportError> = withContext(Dispatchers.IO) {
+    override suspend fun import(uri: Uri): Result<AlbumTrack, MediaImportError> = withContext(Dispatchers.IO) {
         try {
             val metadata = mediaMetadataRetriever.getMediaMetadata(contentUri = uri) as? MediaMetadata.Audio
                 ?: return@withContext Result.Failure(MediaImportError.InputFileError)
@@ -61,9 +59,7 @@ class AlbumTrackImporterImpl(
         }
     }
 
-    override suspend fun import(
-        uris: List<Uri>,
-    ): Map<Uri, Result<AlbumTrack, MediaImportError>> {
+    override suspend fun import(uris: List<Uri>): Map<Uri, Result<AlbumTrack, MediaImportError>> {
         // Album directory is only correct after a track has been saved. Import sequentially.
         return uris.associateWith { import(uri = it) }
     }

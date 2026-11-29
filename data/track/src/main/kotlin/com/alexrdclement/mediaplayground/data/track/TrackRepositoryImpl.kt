@@ -34,14 +34,11 @@ class TrackRepositoryImpl @Inject constructor(
 
     private val trackImportProgress = MutableSharedFlow<Map<Uri, TrackImportState>>(extraBufferCapacity = 1)
 
-    override fun getTrackFlow(id: TrackId): Flow<Track?> =
-        localTrackDataStore.getTrackFlow(id)
+    override fun getTrackFlow(id: TrackId): Flow<Track?> = localTrackDataStore.getTrackFlow(id)
 
-    override suspend fun getTrack(id: TrackId): Track? =
-        localTrackDataStore.getTrack(id)
+    override suspend fun getTrack(id: TrackId): Track? = localTrackDataStore.getTrack(id)
 
-    override fun getTrackCountFlow(): Flow<Int> =
-        localTrackDataStore.getTrackCountFlow()
+    override fun getTrackCountFlow(): Flow<Int> = localTrackDataStore.getTrackCountFlow()
 
     override fun getTrackPagingData(config: PagingConfig): Flow<PagingData<Track>> =
         localTrackDataStore.getTrackPagingData(config)
@@ -60,14 +57,17 @@ class TrackRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateTrackTitle(id: TrackId, title: String) =
-        localTrackDataStore.updateTrackTitle(id, title)
+    override suspend fun updateTrackTitle(
+        id: TrackId,
+        title: String,
+    ) = localTrackDataStore.updateTrackTitle(id, title)
 
-    override suspend fun updateTrackNotes(id: TrackId, notes: String?) =
-        localTrackDataStore.updateTrackNotes(id, notes)
+    override suspend fun updateTrackNotes(
+        id: TrackId,
+        notes: String?,
+    ) = localTrackDataStore.updateTrackNotes(id, notes)
 
-    override suspend fun delete(id: TrackId) =
-        localTrackDataStore.delete(id = id)
+    override suspend fun delete(id: TrackId) = localTrackDataStore.delete(id = id)
 
     private fun importTracksFromDiskFlow(uris: List<Uri>): Flow<Map<Uri, TrackImportState>> {
         return channelFlow {

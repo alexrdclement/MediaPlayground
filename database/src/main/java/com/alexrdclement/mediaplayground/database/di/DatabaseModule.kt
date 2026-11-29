@@ -5,7 +5,6 @@ import androidx.room.Room
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.dao.AlbumArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumDao
-import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumTrackDao
 import com.alexrdclement.mediaplayground.database.dao.ArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AudioAssetArtistDao
@@ -20,6 +19,7 @@ import com.alexrdclement.mediaplayground.database.dao.MediaAssetDao
 import com.alexrdclement.mediaplayground.database.dao.MediaAssetSyncStateDao
 import com.alexrdclement.mediaplayground.database.dao.MediaCollectionDao
 import com.alexrdclement.mediaplayground.database.dao.MediaItemDao
+import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.SimpleAlbumDao
 import com.alexrdclement.mediaplayground.database.dao.TrackClipDao
 import com.alexrdclement.mediaplayground.database.dao.TrackDao
@@ -36,12 +36,10 @@ interface DatabaseModule {
     companion object {
         @Provides
         @SingleIn(AppScope::class)
-        fun provideMediaPlaygroundDatabase(
-            application: Application,
-        ): MediaPlaygroundDatabase = Room.databaseBuilder(
-            application,
-            MediaPlaygroundDatabase::class.java,
-            "mediaplayground-database",
+        fun provideMediaPlaygroundDatabase(application: Application): MediaPlaygroundDatabase = Room.databaseBuilder(
+            context = application,
+            klass = MediaPlaygroundDatabase::class.java,
+            name = "mediaplayground-database",
         ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
         @Provides

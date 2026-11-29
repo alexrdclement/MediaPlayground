@@ -20,10 +20,12 @@ interface MediaItemImageDao {
     @Query("DELETE FROM media_item_images WHERE item_id = :itemId")
     suspend fun deleteForItem(itemId: String)
 
-    @Query("""
+    @Query(
+        """
         SELECT image_assets.* FROM image_assets
         INNER JOIN media_item_images ON image_assets.id = media_item_images.image_asset_id
         WHERE media_item_images.item_id = :itemId
-    """)
+    """,
+    )
     fun getImagesForItemFlow(itemId: String): Flow<List<ImageAsset>>
 }

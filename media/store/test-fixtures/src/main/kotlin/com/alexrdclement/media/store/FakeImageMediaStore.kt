@@ -13,8 +13,7 @@ class FakeImageMediaStore : ImageMediaStore {
 
     private val imagesFlow = MutableStateFlow<Map<ImageId, Image>>(emptyMap())
 
-    override fun getImageFlow(imageId: ImageId): Flow<Image?> =
-        imagesFlow.map { it[imageId] }
+    override fun getImageFlow(imageId: ImageId): Flow<Image?> = imagesFlow.map { it[imageId] }
 
     context(scope: MediaStoreTransactionScope)
     override suspend fun put(images: Set<Image>) {

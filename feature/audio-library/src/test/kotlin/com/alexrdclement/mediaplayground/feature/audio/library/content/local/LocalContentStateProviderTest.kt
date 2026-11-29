@@ -6,7 +6,7 @@ import com.alexrdclement.media.ui.fakes.FakeMediaSessionState
 import com.alexrdclement.mediaplayground.data.track.LocalTrackRepositoryFixture
 import com.alexrdclement.mediaplayground.media.model.FakeLocalAlbumTracks1
 import com.alexrdclement.mediaplayground.media.model.FakeLocalSimpleAlbum1
-import com.alexrdclement.testing.MainDispatcherRule
+import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -40,7 +40,7 @@ class LocalContentStateProviderTest {
     fun noTracksOrAlbums_returnsEmpty() = runTest {
         localContentStateProvider.flow(
             coroutineScope = CoroutineScope(this.testScheduler),
-            pagingConfig = PagingConfig(pageSize = 10)
+            pagingConfig = PagingConfig(pageSize = 10),
         ).test {
             assertTrue(awaitItem() is LocalContentState.Empty)
             cancelAndIgnoreRemainingEvents()
@@ -53,7 +53,7 @@ class LocalContentStateProviderTest {
 
         localContentStateProvider.flow(
             coroutineScope = CoroutineScope(this.testScheduler),
-            pagingConfig = PagingConfig(pageSize = 10)
+            pagingConfig = PagingConfig(pageSize = 10),
         ).test {
             assertTrue(awaitItem() is LocalContentState.Content)
             cancelAndIgnoreRemainingEvents()
@@ -68,7 +68,7 @@ class LocalContentStateProviderTest {
 
         localContentStateProvider.flow(
             coroutineScope = CoroutineScope(this.testScheduler),
-            pagingConfig = PagingConfig(pageSize = 10)
+            pagingConfig = PagingConfig(pageSize = 10),
         ).test {
             val firstItem = awaitItem()
             assertTrue(firstItem is LocalContentState.Content)

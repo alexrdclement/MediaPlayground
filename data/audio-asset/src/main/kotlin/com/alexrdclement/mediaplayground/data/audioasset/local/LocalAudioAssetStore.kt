@@ -22,8 +22,7 @@ class LocalAudioAssetStore @Inject constructor(
     private val audioAssetDao: AudioAssetDao,
     private val databaseTransactionRunner: DatabaseTransactionRunner,
 ) {
-    suspend fun getAudioAsset(id: AudioAssetId): AudioAsset? =
-        audioAssetDao.getAudioAsset(id.value)?.toAudioAsset()
+    suspend fun getAudioAsset(id: AudioAssetId): AudioAsset? = audioAssetDao.getAudioAsset(id.value)?.toAudioAsset()
 
     suspend fun getByFileName(fileName: String): AudioAsset? =
         audioAssetDao.getAudioAssetByFileName(fileName)?.toAudioAsset()
@@ -31,12 +30,11 @@ class LocalAudioAssetStore @Inject constructor(
     fun getFlow(id: AudioAssetId): Flow<AudioAsset?> =
         audioAssetDao.getAudioAssetFlow(id.value).map { it?.toAudioAsset() }
 
-    fun getPagingData(config: PagingConfig): Flow<PagingData<AudioAsset>> =
-        Pager(config = config) {
-            audioAssetDao.getAudioAssetsPagingSource()
-        }.flow.map { pagingData ->
-            pagingData.map { it.toAudioAsset() }
-        }
+    fun getPagingData(config: PagingConfig): Flow<PagingData<AudioAsset>> = Pager(config = config) {
+        audioAssetDao.getAudioAssetsPagingSource()
+    }.flow.map { pagingData ->
+        pagingData.map { it.toAudioAsset() }
+    }
 
     fun getCountFlow(): Flow<Int> = audioAssetDao.getAudioAssetCountFlow()
 

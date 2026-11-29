@@ -4,7 +4,7 @@ import com.alexrdclement.mediaplayground.database.fakes.FakeMediaAssetSyncStateD
 import com.alexrdclement.mediaplayground.media.model.FakeAudioAsset1
 import com.alexrdclement.mediaplayground.media.model.FakeAudioAsset2
 import com.alexrdclement.mediaplayground.media.model.MediaAssetSyncState
-import com.alexrdclement.testing.MainDispatcherRule
+import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule

@@ -29,7 +29,9 @@ class FakeAudioAssetDao(
             audioAssetArtistDao.audioAssetArtists
                 .filter { it.audioAssetId == audioAsset.id }
                 .mapNotNull { ref -> artistDao.artists.value.find { it.id == ref.artistId } }
-        } else emptyList()
+        } else {
+            emptyList()
+        }
         val images = if (mediaItemImageDao != null && imageAssetDao != null) {
             mediaItemImageDao.crossRefs
                 .filter { it.itemId == audioAsset.id }
@@ -39,7 +41,9 @@ class FakeAudioAssetDao(
                     val imgMediaItem = mediaItemDao.getMediaItemSync(img.id) ?: return@mapNotNull null
                     CompleteImageAsset(imageAsset = img, mediaItem = imgMediaItem, mediaAsset = mediaAssetImg)
                 }
-        } else emptyList()
+        } else {
+            emptyList()
+        }
         return CompleteAudioAsset(
             audioAsset = audioAsset,
             mediaItem = mediaItem,

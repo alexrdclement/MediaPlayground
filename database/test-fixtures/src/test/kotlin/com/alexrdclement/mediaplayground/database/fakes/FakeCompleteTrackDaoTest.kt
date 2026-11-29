@@ -1,8 +1,8 @@
 package com.alexrdclement.mediaplayground.database.fakes
 
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.CompleteTrack
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import com.alexrdclement.mediaplayground.database.model.id
 import kotlinx.coroutines.CoroutineScope
@@ -65,7 +65,9 @@ class FakeCompleteTrackDaoTest {
                 mediaItemDao.insert(completeImage.mediaItem)
                 mediaAssetDao.insert(completeImage.mediaAsset)
                 imageDao.insert(completeImage.imageAsset)
-                mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id))
+                mediaItemImageDao.insert(
+                    MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id),
+                )
             }
             albumTrackDao.insert(albumRef.albumTrackCrossRef)
         }
@@ -76,7 +78,16 @@ class FakeCompleteTrackDaoTest {
             audioFileDao.insert(completeTrackClip.completeAudioClip.audioAsset)
             clipDao.insert(completeTrackClip.completeAudioClip.clip)
             audioClipDao.insert(completeTrackClip.completeAudioClip.audioClip)
-            trackClipDao.insert(TrackClipCrossRef(id = completeTrackClip.trackClipCrossRef.id, trackId = completeTrack.track.id, clipId = completeTrackClip.completeAudioClip.clip.id, startSampleInTrack = completeTrackClip.trackClipCrossRef.startSampleInTrack, createdAt = completeTrackClip.trackClipCrossRef.createdAt, modifiedAt = completeTrackClip.trackClipCrossRef.modifiedAt))
+            trackClipDao.insert(
+                TrackClipCrossRef(
+                    id = completeTrackClip.trackClipCrossRef.id,
+                    trackId = completeTrack.track.id,
+                    clipId = completeTrackClip.completeAudioClip.clip.id,
+                    startSampleInTrack = completeTrackClip.trackClipCrossRef.startSampleInTrack,
+                    createdAt = completeTrackClip.trackClipCrossRef.createdAt,
+                    modifiedAt = completeTrackClip.trackClipCrossRef.modifiedAt,
+                ),
+            )
         }
     }
 

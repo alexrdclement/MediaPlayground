@@ -8,16 +8,14 @@ import com.alexrdclement.mediaplayground.model.result.Result
 import kotlinx.io.files.Path
 
 interface MediaAssetImporter {
-    suspend fun import(
-        uri: Uri,
-    ): Result<MediaAssetImportResult, MediaImportError>
+    suspend fun import(uri: Uri): Result<MediaAssetImportResult, MediaImportError>
 }
 
 sealed interface MediaAssetImportResult {
     data class Audio(
         val filePath: Path,
         val audioAsset: AudioAsset,
-        val simpleAlbum: SimpleAlbum
+        val simpleAlbum: SimpleAlbum,
     ) : MediaAssetImportResult
 
     data class Image(

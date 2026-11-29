@@ -13,11 +13,12 @@ import kotlinx.coroutines.flow.map
 class LocalMediaAssetSyncStateDataStore(
     private val dao: MediaAssetSyncStateDao,
 ) : MediaAssetSyncStateStore {
-    fun getSyncStateFlow(id: MediaAssetId): Flow<MediaAssetSyncState?> =
-        dao.getFlow(id.value).map { it?.syncState }
+    fun getSyncStateFlow(id: MediaAssetId): Flow<MediaAssetSyncState?> = dao.getFlow(id.value).map { it?.syncState }
 
-    override suspend fun upsert(id: MediaAssetId, syncState: MediaAssetSyncState) =
-        dao.upsert(MediaAssetSyncStateEntity(mediaAssetId = id.value, syncState = syncState))
+    override suspend fun upsert(
+        id: MediaAssetId,
+        syncState: MediaAssetSyncState,
+    ) = dao.upsert(MediaAssetSyncStateEntity(mediaAssetId = id.value, syncState = syncState))
 
     override suspend fun delete(id: MediaAssetId) = dao.delete(id.value)
 }

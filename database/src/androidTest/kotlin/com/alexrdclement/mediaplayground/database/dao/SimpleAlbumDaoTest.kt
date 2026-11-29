@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
-import com.alexrdclement.mediaplayground.database.fakes.FakeSimpleAlbum1
 import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord2
+import com.alexrdclement.mediaplayground.database.fakes.FakeSimpleAlbum1
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
 import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.SimpleAlbum
@@ -65,7 +65,9 @@ class SimpleAlbumDaoTest {
         mediaAssetDao.insert(FakeImageAssetRecord1, FakeImageAssetRecord2)
         for (images in simpleAlbum.images) {
             imageAssetDao.insert(images.imageAsset)
-            mediaItemImageDao.insert(MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = images.imageAsset.id))
+            mediaItemImageDao.insert(
+                MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = images.imageAsset.id),
+            )
         }
     }
 

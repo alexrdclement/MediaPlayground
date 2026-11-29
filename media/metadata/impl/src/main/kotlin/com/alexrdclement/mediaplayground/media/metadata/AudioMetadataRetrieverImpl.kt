@@ -9,7 +9,13 @@ import android.os.Build
 import com.alexrdclement.mediaplayground.media.model.MediaMetadata
 import dev.zacsweers.metro.Inject
 import kotlinx.io.files.Path
+import java.io.IOException
 import android.media.MediaMetadataRetriever as AndroidMediaMetadataRetriever
+
+private const val PcmBitDepth8 = 8
+private const val PcmBitDepth16 = 16
+private const val PcmBitDepth24 = 24
+private const val PcmBitDepth32 = 32
 
 class AudioMetadataRetrieverImpl @Inject constructor(
     private val application: Application,
@@ -76,7 +82,10 @@ class AudioMetadataRetrieverImpl @Inject constructor(
         extension = extension,
     )
 
-    private fun <T> useMediaExtractor(path: String, block: MediaExtractor.() -> T): T {
+    private fun <T> useMediaExtractor(
+        path: String,
+        block: MediaExtractor.() -> T,
+    ): T {
         val mediaExtractor = MediaExtractor()
         try {
             mediaExtractor.setDataSource(path)
@@ -88,17 +97,34 @@ class AudioMetadataRetrieverImpl @Inject constructor(
         }
     }
 
-    private fun <T> useMediaExtractor(contentUri: Uri, block: MediaExtractor.() -> T): T {
+    private fun <T> useMediaExtractor(
+        contentUri: Uri,
+        block: MediaExtractor.() -> T,
+    ): T {
         val mediaExtractor = MediaExtractor()
         try {
             mediaExtractor.setDataSource(application, contentUri, null)
             return block(mediaExtractor)
-        } catch (e: Exception) {
-            error("Failed to extract audio metadata for $contentUri: $e")
+        } catch (e: IOException) {
+            failExtraction(contentUri = contentUri, cause = e)
+        } catch (e: IllegalArgumentException) {
+            failExtraction(contentUri = contentUri, cause = e)
+        } catch (e: IllegalStateException) {
+            failExtraction(contentUri = contentUri, cause = e)
+        } catch (e: SecurityException) {
+            failExtraction(contentUri = contentUri, cause = e)
         } finally {
             mediaExtractor.release()
         }
     }
+
+    private fun failExtraction(
+        contentUri: Uri,
+        cause: Exception,
+    ): Nothing = throw IllegalStateException(
+        "Failed to extract audio metadata for $contentUri: $cause",
+        cause,
+    )
 
     private fun MediaExtractor.extractFormat(): MediaFormat {
         return (0 until trackCount)
@@ -113,7 +139,13 @@ class AudioMetadataRetrieverImpl @Inject constructor(
             AudioFormat.ENCODING_PCM_16BIT -> 16
             AudioFormat.ENCODING_PCM_32BIT -> 32
             AudioFormat.ENCODING_PCM_FLOAT -> 32
-            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && encoding == AudioFormat.ENCODING_PCM_24BIT_PACKED) 24 else null
+            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                encoding == AudioFormat.ENCODING_PCM_24BIT_PACKED
+            ) {
+                24
+            } else {
+                null
+            }
         }
     }
 

@@ -6,6 +6,5 @@ import com.alexrdclement.mediaplayground.media.store.MediaStoreTransactionScope
 class FakeMediaStoreTransactionRunner : MediaStoreTransactionRunner {
     private val scope = object : MediaStoreTransactionScope {}
 
-    override suspend fun <T> run(block: suspend MediaStoreTransactionScope.() -> T): T =
-        scope.block()
+    override suspend fun <T> run(block: suspend MediaStoreTransactionScope.() -> T): T = scope.block()
 }

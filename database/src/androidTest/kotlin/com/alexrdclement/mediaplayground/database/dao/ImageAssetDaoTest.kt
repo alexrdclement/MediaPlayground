@@ -6,17 +6,17 @@ import androidx.test.core.app.ApplicationProvider
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum1
 import com.alexrdclement.mediaplayground.database.fakes.FakeAlbum2
-import com.alexrdclement.mediaplayground.database.fakes.FakeImageAsset1
-import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
-import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection2
 import com.alexrdclement.mediaplayground.database.fakes.FakeImage2
 import com.alexrdclement.mediaplayground.database.fakes.FakeImage3
+import com.alexrdclement.mediaplayground.database.fakes.FakeImageAsset1
 import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord1
 import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord2
 import com.alexrdclement.mediaplayground.database.fakes.FakeImageAssetRecord3
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
+import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection1
+import com.alexrdclement.mediaplayground.database.fakes.FakeMediaCollection2
 import com.alexrdclement.mediaplayground.database.model.CompleteImageAsset
 import com.alexrdclement.mediaplayground.database.model.ImageAsset
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -54,7 +54,10 @@ class ImageAssetDaoTest {
         db.close()
     }
 
-    private fun assertImageEquals(expected: ImageAsset, actual: CompleteImageAsset?) {
+    private fun assertImageEquals(
+        expected: ImageAsset,
+        actual: CompleteImageAsset?,
+    ) {
         assertNotNull(actual)
         assertEquals(expected, actual.imageAsset)
     }

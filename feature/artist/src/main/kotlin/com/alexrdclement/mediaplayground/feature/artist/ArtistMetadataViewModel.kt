@@ -7,8 +7,8 @@ import com.alexrdclement.mediaplayground.media.model.Artist
 import com.alexrdclement.mediaplayground.media.model.ArtistId
 import com.alexrdclement.mediaplayground.media.session.MediaSessionState
 import com.alexrdclement.mediaplayground.media.session.loadedMediaItem
-import com.alexrdclement.uievent.UiEventState
-import com.alexrdclement.uievent.fire
+import com.embarrasdf.uievent.UiEventState
+import com.embarrasdf.uievent.fire
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -21,14 +21,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-sealed class ArtistMetadataUiState {
-    data object Loading : ArtistMetadataUiState()
+sealed interface ArtistMetadataUiState {
+    data object Loading : ArtistMetadataUiState
     data class Loaded(
         val artist: Artist,
         val isSaving: Boolean = false,
         val isMediaItemLoaded: Boolean = false,
-    ) : ArtistMetadataUiState()
-    data object Error : ArtistMetadataUiState()
+    ) : ArtistMetadataUiState
+    data object Error : ArtistMetadataUiState
 }
 
 @AssistedInject
@@ -48,23 +48,29 @@ class ArtistMetadataViewModel(
     val savedEvent = UiEventState<Unit?>()
     val deletedEvent = UiEventState<Unit?>()
 
-    private val _isSaving = MutableStateFlow(false)
+    private val isSaving = MutableStateFlow(false)
     private var hasLoaded = false
 
     val uiState: StateFlow<ArtistMetadataUiState> = combine(
         artistRepository.getArtistFlow(artistId),
-        _isSaving,
+        isSaving,
         mediaSessionState.loadedMediaItem,
     ) { artist, isSaving, loadedMediaItem ->
-        if (artist == null) ArtistMetadataUiState.Error
-        else ArtistMetadataUiState.Loaded(
-            artist = artist,
-            isSaving = isSaving,
-            isMediaItemLoaded = loadedMediaItem != null,
-        )
+        if (artist == null) {
+            ArtistMetadataUiState.Error
+        } else {
+            ArtistMetadataUiState.Loaded(
+                artist = artist,
+                isSaving = isSaving,
+                isMediaItemLoaded = loadedMediaItem != null,
+            )
+        }
     }.onEach { state ->
-        if (state is ArtistMetadataUiState.Loaded) hasLoaded = true
-        else if (state is ArtistMetadataUiState.Error && hasLoaded) deletedEvent.fire()
+        if (state is ArtistMetadataUiState.Loaded) {
+            hasLoaded = true
+        } else if (state is ArtistMetadataUiState.Error && hasLoaded) {
+            deletedEvent.fire()
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -75,15 +81,15 @@ class ArtistMetadataViewModel(
         name: String,
         notes: String?,
     ) {
-        if (_isSaving.value) return
-        _isSaving.value = true
+        if (isSaving.value) return
+        isSaving.value = true
         viewModelScope.launch {
             try {
                 artistRepository.updateArtistName(id = artistId, name = name.ifBlank { null })
                 artistRepository.updateArtistNotes(id = artistId, notes = notes)
                 savedEvent.fire()
             } finally {
-                _isSaving.value = false
+                isSaving.value = false
             }
         }
     }

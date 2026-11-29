@@ -13,11 +13,10 @@ import dev.zacsweers.metro.createGraphFactory
 class MediaPlaygroundApp : Application(), MetroApp, SingletonImageLoader.Factory {
     override val appGraph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
 
-    override fun newImageLoader(context: Context): ImageLoader =
-        ImageLoader.Builder(context)
-            .components {
-                add(MediaAssetUriMapper())
-                add(MediaAssetUriFetcher.Factory(pathProvider))
-            }
-            .build()
+    override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+        .components {
+            add(MediaAssetUriMapper())
+            add(MediaAssetUriFetcher.Factory(pathProvider))
+        }
+        .build()
 }

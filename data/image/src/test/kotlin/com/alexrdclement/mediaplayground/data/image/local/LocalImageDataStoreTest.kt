@@ -6,14 +6,13 @@ import com.alexrdclement.mediaplayground.database.model.MediaAsset
 import com.alexrdclement.mediaplayground.database.model.MediaAssetType
 import com.alexrdclement.mediaplayground.database.model.MediaItem
 import com.alexrdclement.mediaplayground.database.model.MediaItemType
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import com.alexrdclement.mediaplayground.media.model.FakeImage1
 import com.alexrdclement.mediaplayground.media.model.FakeImage2
 import com.alexrdclement.mediaplayground.media.model.MediaAssetOriginUri
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
-import com.alexrdclement.testing.MainDispatcherRule
-import kotlin.time.Instant
+import com.embarrasdf.testing.MainDispatcherRule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -22,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.time.Instant
 import com.alexrdclement.mediaplayground.database.model.ImageAsset as ImageEntity
 
 class LocalImageDataStoreTest {
@@ -54,7 +54,7 @@ class LocalImageDataStoreTest {
                 title = "${FakeImage1.id.value}.${FakeImage1.extension}",
                 createdAt = Instant.DISTANT_PAST,
                 modifiedAt = Instant.DISTANT_PAST,
-            )
+            ),
         )
         imageDao.mediaAssetDao.insert(
             MediaAsset(
@@ -65,7 +65,7 @@ class LocalImageDataStoreTest {
                 mimeType = FakeImage1.mimeType,
                 extension = FakeImage1.extension,
                 originUri = MediaAssetOriginUri.AndroidContentUri("content://fake/image-1"),
-            )
+            ),
         )
         imageDao.insert(
             ImageEntity(

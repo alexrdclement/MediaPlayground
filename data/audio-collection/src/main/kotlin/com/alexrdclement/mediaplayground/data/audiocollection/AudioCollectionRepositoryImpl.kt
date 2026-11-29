@@ -11,10 +11,9 @@ class AudioCollectionRepositoryImpl @Inject constructor(
     private val localAudioAlbumDataStore: LocalAudioAlbumDataStore,
 ) : AudioCollectionRepository {
 
-    override fun getAudioCollectionFlow(id: AudioCollectionId): Flow<AudioCollection<*>?> =
-        when (id) {
-            is AlbumId -> localAudioAlbumDataStore.getAlbumFlow(id)
-        }
+    override fun getAudioCollectionFlow(id: AudioCollectionId): Flow<AudioCollection<*>?> = when (id) {
+        is AlbumId -> localAudioAlbumDataStore.getAlbumFlow(id)
+    }
 
     override suspend fun delete(id: AudioCollectionId) = when (id) {
         is AlbumId -> localAudioAlbumDataStore.delete(id)

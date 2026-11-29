@@ -5,7 +5,11 @@ import com.alexrdclement.mediaplayground.database.model.MediaAsset
 import com.alexrdclement.mediaplayground.database.model.MediaItem
 
 context(scope: DatabaseTransactionScope)
-suspend fun insertImageAsset(mediaItem: MediaItem, mediaAsset: MediaAsset, image: ImageAsset) {
+suspend fun insertImageAsset(
+    mediaItem: MediaItem,
+    mediaAsset: MediaAsset,
+    image: ImageAsset,
+) {
     insertMediaAsset(mediaItem, mediaAsset)
     scope.imageAssetDao.insert(image)
 }

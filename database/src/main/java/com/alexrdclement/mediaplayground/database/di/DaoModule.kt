@@ -3,7 +3,6 @@ package com.alexrdclement.mediaplayground.database.di
 import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.dao.AlbumArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumDao
-import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.AlbumTrackDao
 import com.alexrdclement.mediaplayground.database.dao.ArtistDao
 import com.alexrdclement.mediaplayground.database.dao.AudioAssetArtistDao
@@ -18,6 +17,7 @@ import com.alexrdclement.mediaplayground.database.dao.MediaAssetDao
 import com.alexrdclement.mediaplayground.database.dao.MediaAssetSyncStateDao
 import com.alexrdclement.mediaplayground.database.dao.MediaCollectionDao
 import com.alexrdclement.mediaplayground.database.dao.MediaItemDao
+import com.alexrdclement.mediaplayground.database.dao.MediaItemImageDao
 import com.alexrdclement.mediaplayground.database.dao.SimpleAlbumDao
 import com.alexrdclement.mediaplayground.database.dao.TrackClipDao
 import com.alexrdclement.mediaplayground.database.dao.TrackDao
@@ -43,32 +43,24 @@ interface DaoModule {
         fun provideArtistDao(database: MediaPlaygroundDatabase): ArtistDao = database.artistDao()
 
         @Provides
-        fun provideCompleteTrackDao(
-            database: MediaPlaygroundDatabase,
-        ): CompleteTrackDao = database.completeTrackDao()
+        fun provideCompleteTrackDao(database: MediaPlaygroundDatabase): CompleteTrackDao = database.completeTrackDao()
 
         @Provides
-        fun provideCompleteAlbumDao(
-            database: MediaPlaygroundDatabase,
-        ): CompleteAlbumDao = database.completeAlbumDao()
+        fun provideCompleteAlbumDao(database: MediaPlaygroundDatabase): CompleteAlbumDao = database.completeAlbumDao()
 
         @Provides
-        fun provideAlbumArtistDao(
-            database: MediaPlaygroundDatabase,
-        ): AlbumArtistDao = database.albumArtistDao()
+        fun provideAlbumArtistDao(database: MediaPlaygroundDatabase): AlbumArtistDao = database.albumArtistDao()
 
         @Provides
-        fun provideSimpleAlbumDao(
-            database: MediaPlaygroundDatabase,
-        ): SimpleAlbumDao = database.simpleAlbumDao()
+        fun provideSimpleAlbumDao(database: MediaPlaygroundDatabase): SimpleAlbumDao = database.simpleAlbumDao()
 
         @Provides
-        fun provideMediaItemImageDao(
-            database: MediaPlaygroundDatabase,
-        ): MediaItemImageDao = database.mediaItemImageDao()
+        fun provideMediaItemImageDao(database: MediaPlaygroundDatabase): MediaItemImageDao =
+            database.mediaItemImageDao()
 
         @Provides
-        fun provideAudioAssetArtistDao(database: MediaPlaygroundDatabase): AudioAssetArtistDao = database.audioAssetArtistDao()
+        fun provideAudioAssetArtistDao(database: MediaPlaygroundDatabase): AudioAssetArtistDao =
+            database.audioAssetArtistDao()
 
         @Provides
         fun provideAudioAssetDao(database: MediaPlaygroundDatabase): AudioAssetDao = database.audioAssetDao()
@@ -80,9 +72,8 @@ interface DaoModule {
         fun provideClipDao(database: MediaPlaygroundDatabase): ClipDao = database.clipDao()
 
         @Provides
-        fun provideCompleteAudioClipDao(
-            database: MediaPlaygroundDatabase,
-        ): CompleteAudioClipDao = database.completeAudioClipDao()
+        fun provideCompleteAudioClipDao(database: MediaPlaygroundDatabase): CompleteAudioClipDao =
+            database.completeAudioClipDao()
 
         @Provides
         fun provideTrackClipDao(database: MediaPlaygroundDatabase): TrackClipDao = database.trackClipDao()
@@ -91,10 +82,12 @@ interface DaoModule {
         fun provideMediaAssetDao(database: MediaPlaygroundDatabase): MediaAssetDao = database.mediaAssetDao()
 
         @Provides
-        fun provideMediaAssetSyncStateDao(database: MediaPlaygroundDatabase): MediaAssetSyncStateDao = database.mediaAssetSyncStateDao()
+        fun provideMediaAssetSyncStateDao(database: MediaPlaygroundDatabase): MediaAssetSyncStateDao =
+            database.mediaAssetSyncStateDao()
 
         @Provides
-        fun provideMediaCollectionDao(database: MediaPlaygroundDatabase): MediaCollectionDao = database.mediaCollectionDao()
+        fun provideMediaCollectionDao(database: MediaPlaygroundDatabase): MediaCollectionDao =
+            database.mediaCollectionDao()
 
         @Provides
         fun provideMediaItemDao(database: MediaPlaygroundDatabase): MediaItemDao = database.mediaItemDao()

@@ -1,9 +1,9 @@
 package com.alexrdclement.media.store
 
-import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.AlbumId
-import com.alexrdclement.mediaplayground.media.model.AudioAlbumId
 import com.alexrdclement.mediaplayground.media.model.ArtistId
+import com.alexrdclement.mediaplayground.media.model.AudioAlbum
+import com.alexrdclement.mediaplayground.media.model.AudioAlbumId
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.media.model.SimpleAlbum
 import com.alexrdclement.mediaplayground.media.store.AlbumMediaStore
@@ -40,7 +40,10 @@ class FakeAlbumMediaStore : AlbumMediaStore {
     // Tracks are stored separately; this fake always returns 0.
     override suspend fun getAlbumTrackCount(id: AlbumId): Int = 0
 
-    override suspend fun addImagesToAlbum(albumId: AlbumId, imageIds: Set<ImageId>) {
+    override suspend fun addImagesToAlbum(
+        albumId: AlbumId,
+        imageIds: Set<ImageId>,
+    ) {
         albumImageLinks.getOrPut(albumId) { mutableSetOf() }.addAll(imageIds)
     }
 

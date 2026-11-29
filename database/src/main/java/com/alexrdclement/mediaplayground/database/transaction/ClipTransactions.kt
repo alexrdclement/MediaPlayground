@@ -35,7 +35,10 @@ suspend fun updateClip(
 }
 
 context(scope: DatabaseTransactionScope)
-suspend fun deleteClip(id: String, policy: DeleteClipPolicy = DeleteClipPolicy()) {
+suspend fun deleteClip(
+    id: String,
+    policy: DeleteClipPolicy = DeleteClipPolicy(),
+) {
     val assetId = if (policy.deleteOrphanedAssets) {
         scope.clipDao.getClip(id)?.assetId
     } else {
@@ -52,4 +55,3 @@ suspend fun deleteClip(id: String, policy: DeleteClipPolicy = DeleteClipPolicy()
         deleteAudioAsset(assetId)
     }
 }
-

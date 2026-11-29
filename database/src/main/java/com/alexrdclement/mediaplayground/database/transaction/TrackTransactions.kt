@@ -61,7 +61,10 @@ suspend fun insertTrackClipCrossRef(crossRef: TrackClipCrossRef) {
 }
 
 context(scope: DatabaseTransactionScope)
-suspend fun updateTrack(id: String, title: String) {
+suspend fun updateTrack(
+    id: String,
+    title: String,
+) {
     val mediaItem = scope.mediaItemDao.getMediaItem(id) ?: error("MediaItem $id not found")
     scope.mediaItemDao.update(mediaItem.copy(title = title, modifiedAt = Clock.System.now()))
 }

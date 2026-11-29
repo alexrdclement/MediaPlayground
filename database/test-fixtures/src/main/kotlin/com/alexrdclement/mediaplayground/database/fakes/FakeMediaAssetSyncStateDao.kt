@@ -8,22 +8,21 @@ import kotlinx.coroutines.flow.map
 
 class FakeMediaAssetSyncStateDao : MediaAssetSyncStateDao {
 
-    private val _states = MutableStateFlow(emptyMap<String, MediaAssetSyncStateEntity>())
+    private val states = MutableStateFlow(emptyMap<String, MediaAssetSyncStateEntity>())
 
-    override fun getFlow(id: String): Flow<MediaAssetSyncStateEntity?> =
-        _states.map { it[id] }
+    override fun getFlow(id: String): Flow<MediaAssetSyncStateEntity?> = states.map { it[id] }
 
     override suspend fun upsert(entity: MediaAssetSyncStateEntity) {
-        _states.value = _states.value + (entity.mediaAssetId to entity)
+        states.value = states.value + (entity.mediaAssetId to entity)
     }
 
     override suspend fun insertIfAbsent(entity: MediaAssetSyncStateEntity) {
-        if (!_states.value.containsKey(entity.mediaAssetId)) {
-            _states.value = _states.value + (entity.mediaAssetId to entity)
+        if (!states.value.containsKey(entity.mediaAssetId)) {
+            states.value = states.value + (entity.mediaAssetId to entity)
         }
     }
 
     override suspend fun delete(id: String) {
-        _states.value = _states.value - id
+        states.value = states.value - id
     }
 }

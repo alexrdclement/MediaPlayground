@@ -1,6 +1,6 @@
 plugins {
-    id(libs.plugins.alexrdclement.android.library.asProvider().get().pluginId)
-    id(libs.plugins.alexrdclement.android.library.compose.get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.asProvider().get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.compose.get().pluginId)
 }
 
 android {
@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.paging.compose)
     implementation(libs.palette.components)
     implementation(libs.palette.theme)
+    implementation(libs.palette.theme.components)
 
     implementation(projects.media.engine.api)
     implementation(projects.media.model)

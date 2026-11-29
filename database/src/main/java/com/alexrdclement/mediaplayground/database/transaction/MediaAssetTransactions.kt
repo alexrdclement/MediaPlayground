@@ -14,7 +14,7 @@ suspend fun insertMediaAsset(
     scope.mediaItemDao.insert(mediaItem)
     scope.mediaAssetDao.insert(mediaAsset)
     scope.mediaAssetSyncStateDao.insertIfAbsent(
-        MediaAssetSyncStateEntity(mediaAssetId = mediaAsset.id, syncState = syncState)
+        MediaAssetSyncStateEntity(mediaAssetId = mediaAsset.id, syncState = syncState),
     )
 }
 

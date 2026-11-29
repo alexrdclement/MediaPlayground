@@ -11,22 +11,22 @@ import com.alexrdclement.mediaplayground.database.mapping.toAlbumEntity
 import com.alexrdclement.mediaplayground.database.mapping.toMediaCollectionEntity
 import com.alexrdclement.mediaplayground.database.mapping.toMediaItemEntity
 import com.alexrdclement.mediaplayground.database.mapping.toSimpleAlbum
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.transaction.DatabaseTransactionRunner
 import com.alexrdclement.mediaplayground.database.transaction.deleteAlbum
 import com.alexrdclement.mediaplayground.database.transaction.insertAlbum
 import com.alexrdclement.mediaplayground.database.transaction.updateAlbum
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
-import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.AlbumId
-import com.alexrdclement.mediaplayground.media.model.deletion.DeleteAlbumPolicy
 import com.alexrdclement.mediaplayground.media.model.ArtistId
+import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.media.model.SimpleAlbum
+import com.alexrdclement.mediaplayground.media.model.deletion.DeleteAlbumPolicy
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
 
 class LocalAudioAlbumDataStore @Inject constructor(
     private val simpleAlbumDao: SimpleAlbumDao,
@@ -80,19 +80,28 @@ class LocalAudioAlbumDataStore @Inject constructor(
         )
     }
 
-    suspend fun addImagesToAlbum(albumId: AlbumId, imageIds: Set<ImageId>) = databaseTransactionRunner.run {
+    suspend fun addImagesToAlbum(
+        albumId: AlbumId,
+        imageIds: Set<ImageId>,
+    ) = databaseTransactionRunner.run {
         val crossRefs = imageIds.map { MediaItemImageCrossRef(albumId.value, it.value) }.toTypedArray()
         mediaItemImageDao.insert(*crossRefs)
     }
 
-    suspend fun updateAlbumTitle(id: AlbumId, title: String) {
+    suspend fun updateAlbumTitle(
+        id: AlbumId,
+        title: String,
+    ) {
         databaseTransactionRunner.run {
             val mediaItem = mediaItemDao.getMediaItem(id.value) ?: return@run
             mediaItemDao.update(mediaItem.copy(title = title, modifiedAt = Clock.System.now()))
         }
     }
 
-    suspend fun updateAlbumNotes(id: AlbumId, notes: String?) {
+    suspend fun updateAlbumNotes(
+        id: AlbumId,
+        notes: String?,
+    ) {
         databaseTransactionRunner.run {
             val album = albumDao.getAlbum(id.value) ?: return@run
             albumDao.update(album.copy(notes = notes))
@@ -101,7 +110,10 @@ class LocalAudioAlbumDataStore @Inject constructor(
         }
     }
 
-    suspend fun delete(id: AlbumId, policy: DeleteAlbumPolicy = DeleteAlbumPolicy()) = databaseTransactionRunner.run {
+    suspend fun delete(
+        id: AlbumId,
+        policy: DeleteAlbumPolicy = DeleteAlbumPolicy(),
+    ) = databaseTransactionRunner.run {
         deleteAlbum(id.value, policy)
     }
 }

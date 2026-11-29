@@ -1,11 +1,13 @@
 package com.alexrdclement.mediaplayground.feature.artist.delete
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alexrdclement.palette.components.layout.dialog.DeleteConfirmationDialogContent
-import com.alexrdclement.palette.components.layout.dialog.IndeterminateProgressDialogContent
+import com.embarrasdf.palette.components.layout.dialog.DeleteConfirmationDialogContent
+import com.embarrasdf.palette.components.layout.dialog.IndeterminateProgressDialogContent
+import com.embarrasdf.palette.theme.PaletteTheme
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
@@ -15,12 +17,13 @@ fun ArtistDeleteScreen(
     onNavigateBack: () -> Unit,
 ) {
     val viewModel = assistedMetroViewModel<ArtistDeleteViewModel, ArtistDeleteViewModel.Factory>(
-        key = "delete_${artistIdValue}",
+        key = "delete_$artistIdValue",
     ) { create(artistIdValue) }
     val deleteState by viewModel.deleteState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(deleteState) {
-        if (deleteState is DeleteState.Deleted) onNavigateBack()
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    SideEffect(deleteState) {
+        if (deleteState is DeleteState.Deleted) currentOnNavigateBack()
     }
 
     when (deleteState) {
@@ -28,9 +31,11 @@ fun ArtistDeleteScreen(
             contentTitle = displayName,
             onConfirm = viewModel::onDeleteConfirmed,
             onDismissRequest = onNavigateBack,
+            style = PaletteTheme.component.layout.dialogContent,
         )
         DeleteState.Deleting, DeleteState.Deleted -> IndeterminateProgressDialogContent(
             title = "Deleting",
+            style = PaletteTheme.component.layout.progressDialogContent,
         )
     }
 }

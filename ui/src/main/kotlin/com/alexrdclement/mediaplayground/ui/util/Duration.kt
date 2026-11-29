@@ -3,69 +3,91 @@ package com.alexrdclement.mediaplayground.ui.util
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
-fun Duration.formatShort(
-    minDurationUnit: DurationUnit = DurationUnit.SECONDS,
-): String {
+fun Duration.formatShort(minDurationUnit: DurationUnit = DurationUnit.SECONDS): String {
     val daysPart = this.inWholeDays
     val hoursPart = this.inWholeHours % 24
     val minutesPart = this.inWholeMinutes % 60
     val secondsPart = this.inWholeSeconds % 60
 
     return when {
-        daysPart > 0 -> if (minDurationUnit == DurationUnit.DAYS) {
-            daysPart.formatDays()
-        } else {
-            "${daysPart.formatDays()} ${hoursPart.formatHours()}"
-        }
-        hoursPart > 0 -> if (minDurationUnit == DurationUnit.HOURS) {
-            hoursPart.formatHours()
-        } else {
-            "${hoursPart.formatHours()} ${minutesPart.formatMinutes()}"
-        }
-        minutesPart > 0 -> if (minDurationUnit == DurationUnit.MINUTES) {
-            minutesPart.formatMinutes()
-        } else {
-            "${minutesPart}:${secondsPart.toString().padStart(2, '0')}"
-        }
-        secondsPart > 0 -> if (minDurationUnit == DurationUnit.SECONDS) {
-            secondsPart.formatSeconds()
-        } else {
-            when (minDurationUnit) {
-                DurationUnit.MILLISECONDS -> inWholeMilliseconds.formatMilliseconds()
-                DurationUnit.MICROSECONDS -> inWholeMicroseconds.formatMicroseconds()
-                DurationUnit.NANOSECONDS -> inWholeNanoseconds.formatNanoseconds()
-                else -> throw IllegalStateException("Unexpected minDurationUnit: $minDurationUnit")
-            }
-        }
-        else -> with(0L) {
-            when (minDurationUnit) {
-                DurationUnit.DAYS -> formatDays()
-                DurationUnit.HOURS -> formatHours()
-                DurationUnit.MINUTES -> formatMinutes()
-                DurationUnit.SECONDS -> formatSeconds()
-                DurationUnit.MILLISECONDS -> formatMilliseconds()
-                DurationUnit.MICROSECONDS -> formatMicroseconds()
-                DurationUnit.NANOSECONDS -> formatNanoseconds()
-            }
-        }
+        daysPart > 0 -> formatDaysPart(
+            daysPart = daysPart,
+            hoursPart = hoursPart,
+            minDurationUnit = minDurationUnit,
+        )
+        hoursPart > 0 -> formatHoursPart(
+            hoursPart = hoursPart,
+            minutesPart = minutesPart,
+            minDurationUnit = minDurationUnit,
+        )
+        minutesPart > 0 -> formatMinutesPart(
+            minutesPart = minutesPart,
+            secondsPart = secondsPart,
+            minDurationUnit = minDurationUnit,
+        )
+        secondsPart > 0 -> formatSecondsPart(
+            secondsPart = secondsPart,
+            minDurationUnit = minDurationUnit,
+        )
+        else -> formatZero(minDurationUnit)
     }
 }
 
+private fun formatDaysPart(
+    daysPart: Long,
+    hoursPart: Long,
+    minDurationUnit: DurationUnit,
+): String = if (minDurationUnit == DurationUnit.DAYS) {
+    daysPart.withUnit(DurationUnit.DAYS)
+} else {
+    "${daysPart.withUnit(DurationUnit.DAYS)} ${hoursPart.withUnit(DurationUnit.HOURS)}"
+}
 
-private const val daySuffix = "d"
-private const val hourSuffix = "h"
-private const val minuteSuffix = "m"
-private const val secondSuffix = "s"
-private const val milliSuffix = "ms"
-private const val microSuffix = "µs"
-private const val nanoSuffix = "ns"
+private fun formatHoursPart(
+    hoursPart: Long,
+    minutesPart: Long,
+    minDurationUnit: DurationUnit,
+): String = if (minDurationUnit == DurationUnit.HOURS) {
+    hoursPart.withUnit(DurationUnit.HOURS)
+} else {
+    "${hoursPart.withUnit(DurationUnit.HOURS)} ${minutesPart.withUnit(DurationUnit.MINUTES)}"
+}
 
-private fun Long.formatDays(): String = this.formatWithSuffix(daySuffix)
-private fun Long.formatHours(): String = this.formatWithSuffix(hourSuffix)
-private fun Long.formatMinutes(): String = this.formatWithSuffix(minuteSuffix)
-private fun Long.formatSeconds(): String = this.formatWithSuffix(secondSuffix)
-private fun Long.formatMilliseconds(): String = this.formatWithSuffix(milliSuffix)
-private fun Long.formatMicroseconds(): String = this.formatWithSuffix(microSuffix)
-private fun Long.formatNanoseconds(): String = this.formatWithSuffix(nanoSuffix)
+private fun formatMinutesPart(
+    minutesPart: Long,
+    secondsPart: Long,
+    minDurationUnit: DurationUnit,
+): String = if (minDurationUnit == DurationUnit.MINUTES) {
+    minutesPart.withUnit(DurationUnit.MINUTES)
+} else {
+    "$minutesPart:${secondsPart.toString().padStart(length = 2, padChar = '0')}"
+}
 
-private fun Long.formatWithSuffix(suffix: String) = "$this$suffix"
+private fun Duration.formatSecondsPart(
+    secondsPart: Long,
+    minDurationUnit: DurationUnit,
+): String = if (minDurationUnit == DurationUnit.SECONDS) {
+    secondsPart.withUnit(DurationUnit.SECONDS)
+} else {
+    when (minDurationUnit) {
+        DurationUnit.MILLISECONDS -> inWholeMilliseconds.withUnit(DurationUnit.MILLISECONDS)
+        DurationUnit.MICROSECONDS -> inWholeMicroseconds.withUnit(DurationUnit.MICROSECONDS)
+        DurationUnit.NANOSECONDS -> inWholeNanoseconds.withUnit(DurationUnit.NANOSECONDS)
+        else -> error("Unexpected minDurationUnit: $minDurationUnit")
+    }
+}
+
+private fun formatZero(minDurationUnit: DurationUnit): String = 0L.withUnit(minDurationUnit)
+
+private fun Long.withUnit(unit: DurationUnit): String {
+    val suffix = when (unit) {
+        DurationUnit.DAYS -> "d"
+        DurationUnit.HOURS -> "h"
+        DurationUnit.MINUTES -> "m"
+        DurationUnit.SECONDS -> "s"
+        DurationUnit.MILLISECONDS -> "ms"
+        DurationUnit.MICROSECONDS -> "µs"
+        DurationUnit.NANOSECONDS -> "ns"
+    }
+    return "$this$suffix"
+}

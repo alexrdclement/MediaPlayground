@@ -2,9 +2,9 @@ package com.alexrdclement.mediaplayground.database.transaction
 
 import com.alexrdclement.mediaplayground.database.model.Album
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.MediaCollection
 import com.alexrdclement.mediaplayground.database.model.MediaItem
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.media.model.deletion.DeleteAlbumPolicy
 
 context(scope: DatabaseTransactionScope)
@@ -25,9 +25,7 @@ suspend fun insertAlbum(
 }
 
 context(scope: DatabaseTransactionScope)
-suspend fun updateAlbum(
-    album: Album,
-) = with(scope) {
+suspend fun updateAlbum(album: Album) = with(scope) {
     albumDao.update(album)
 }
 

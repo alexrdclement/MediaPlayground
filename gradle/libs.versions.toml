@@ -2,32 +2,32 @@
 androidx-activity = "1.13.0"
 androidx-core-splashscreen = "1.2.0"
 androidx-documentfile = "1.1.0"
-androidx-exifinterface = "1.4.1"
+androidx-exifinterface = "1.4.2"
 androidx-test = "1.7.0"
 androidx-test-ext-junit = "1.3.0"
-appcompat = "1.7.1"
-calf = "0.10.0"
-camerax = "1.6.0"
-coil = "3.4.0"
-gradle-plugins = "0.0.96"
-kotlinx-collections-immutable = "0.4.0"
-kotlinx-coroutines = "1.10.2"
-kotlinx-coroutines-android = "1.10.2"
-kotlinx-datetime = "0.7.1-0.6.x-compat"
-kotlinx-io = "0.9.0"
-kotlinx-serialization-json = "1.10.0"
-lifecycle-runtime-compose = "2.10.0"
-lifecycle-runtime-ktx = "2.10.0"
-logging = "0.0.15"
-maindispatcher-rule = "0.0.13"
-media3 = "1.10.0"
-metro = "0.12.0"
-paging = "3.4.2"
-palette = "0.0.107"
-room = "2.8.4"
-trace = "0.0.5"
+appcompat = "1.8.0"
+calf = "0.14.0"
+camerax = "1.6.2"
+coil = "3.6.3"
+embarrasdf-gradle-plugins = "0.0.155"
+kotlin-test = "2.4.21"
+kotlinx-collections-immutable = "0.5.2"
+kotlinx-coroutines = "1.11.0"
+kotlinx-coroutines-android = "1.11.0"
+kotlinx-datetime = "0.8.0-0.6.x-compat"
+kotlinx-io = "0.9.3"
+kotlinx-serialization-json = "1.13.0"
+lifecycle-runtime-ktx = "2.11.0"
+logging = "0.0.35"
+maindispatcher-rule = "0.0.51"
+media3 = "1.11.1"
+metro = "1.6.0"
+paging = "3.5.3"
+palette = "0.0.220"
+room = "2.8.5"
+trace = "0.0.26"
 turbine = "1.2.1"
-uievent = "0.0.7"
+uievent = "0.0.31"
 
 [libraries]
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "androidx-activity" }
@@ -45,6 +45,7 @@ camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-core = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
+kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin-test" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinx-coroutines-android" }
 kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "kotlinx-coroutines" }
@@ -52,12 +53,11 @@ kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinx-io" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle-runtime-compose" }
 lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle-runtime-ktx" }
-loggable = { group = "com.alexrdclement.logging", name = "loggable", version.ref = "logging" }
-logger-api = { group = "com.alexrdclement.logging", name = "logger-api", version.ref = "logging" }
-logger-impl = { group = "com.alexrdclement.logging", name = "logger-impl", version.ref = "logging" }
-maindispatcher-rule = { group = "com.alexrdclement.testing", name = "maindispatcher-rule", version.ref = "maindispatcher-rule" }
+loggable = { group = "com.embarrasdf.logging", name = "loggable", version.ref = "logging" }
+logger-api = { group = "com.embarrasdf.logging", name = "logger-api", version.ref = "logging" }
+logger-impl = { group = "com.embarrasdf.logging", name = "logger-impl", version.ref = "logging" }
+maindispatcher-rule = { group = "com.embarrasdf.testing", name = "maindispatcher-rule", version.ref = "maindispatcher-rule" }
 metro-gradle-plugin = { group = "dev.zacsweers.metro", name = "gradle-plugin", version.ref = "metro" }
 metrox-viewmodel-compose = { group = "dev.zacsweers.metro", name = "metrox-viewmodel-compose", version.ref = "metro" }
 media3-cast = { group = "androidx.media3", name = "media3-cast", version.ref = "media3" }
@@ -71,26 +71,29 @@ media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "medi
 paging = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
-palette-components = { group = "com.alexrdclement.palette", name = "palette-components", version.ref = "palette" }
-palette-navigation = { group = "com.alexrdclement.palette", name = "palette-navigation", version.ref = "palette" }
-palette-theme = { group = "com.alexrdclement.palette", name = "palette-theme", version.ref = "palette" }
+palette-components = { group = "com.embarrasdf.palette", name = "palette-components", version.ref = "palette" }
+palette-navigation = { group = "com.embarrasdf.palette", name = "palette-navigation", version.ref = "palette" }
+palette-theme = { group = "com.embarrasdf.palette", name = "palette-theme", version.ref = "palette" }
+palette-theme-components = { group = "com.embarrasdf.palette", name = "palette-theme-components", version.ref = "palette" }
 room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
-trace = { group = "com.alexrdclement.trace", name = "trace", version.ref = "trace" }
+trace = { group = "com.embarrasdf.trace", name = "trace", version.ref = "trace" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
-uievent = { group = "com.alexrdclement.uievent", name = "uievent", version.ref = "uievent" }
+uievent = { group = "com.embarrasdf.uievent", name = "uievent", version.ref = "uievent" }
 
 [plugins]
-alexrdclement-android-application = { id = "com.alexrdclement.gradle.plugin.android.application", version.ref = "gradle-plugins" }
-alexrdclement-android-application-compose = { id = "com.alexrdclement.gradle.plugin.android.application.compose", version.ref = "gradle-plugins" }
-alexrdclement-android-library = { id = "com.alexrdclement.gradle.plugin.android.library", version.ref = "gradle-plugins" }
-alexrdclement-android-library-compose = { id = "com.alexrdclement.gradle.plugin.android.library.compose", version.ref = "gradle-plugins" }
-alexrdclement-android-library-test-fixtures = { id = "com.alexrdclement.gradle.plugin.android.library.test.fixtures", version.ref = "gradle-plugins" }
-alexrdclement-android-room = { id = "com.alexrdclement.gradle.plugin.android.room", version.ref = "gradle-plugins" }
-alexrdclement-android-test = { id = "com.alexrdclement.gradle.plugin.android.test", version.ref = "gradle-plugins" }
-alexrdclement-github-release = { id = "com.alexrdclement.gradle.plugin.github.release", version.ref = "gradle-plugins" }
-alexrdclement-jvm-library = { id = "com.alexrdclement.gradle.plugin.jvm.library", version.ref = "gradle-plugins" }
-alexrdclement-kotlin-multiplatform-library = { id = "com.alexrdclement.gradle.plugin.kotlin.multiplatform.library", version.ref = "gradle-plugins" }
-alexrdclement-kotlin-serialization = { id = "com.alexrdclement.gradle.plugin.kotlin.serialization", version.ref = "gradle-plugins" }
+embarrasdf-android-application = { id = "com.embarrasdf.gradle.plugin.android.application", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-application-compose = { id = "com.embarrasdf.gradle.plugin.android.application.compose", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-library = { id = "com.embarrasdf.gradle.plugin.android.library", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-library-compose = { id = "com.embarrasdf.gradle.plugin.android.library.compose", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-library-test-fixtures = { id = "com.embarrasdf.gradle.plugin.android.library.test.fixtures", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-room = { id = "com.embarrasdf.gradle.plugin.android.room", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-android-test = { id = "com.embarrasdf.gradle.plugin.android.test", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-format = { id = "com.embarrasdf.gradle.plugin.format", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-github-release = { id = "com.embarrasdf.gradle.plugin.github.release", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-jvm-library = { id = "com.embarrasdf.gradle.plugin.jvm.library", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-kotlin-multiplatform-library = { id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.library", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-kotlin-serialization = { id = "com.embarrasdf.gradle.plugin.kotlin.serialization", version.ref = "embarrasdf-gradle-plugins" }
+embarrasdf-static-analysis = { id = "com.embarrasdf.gradle.plugin.static.analysis", version.ref = "embarrasdf-gradle-plugins" }
 mediaplayground-android-feature = { id = "mediaplayground.android.feature" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 

@@ -17,6 +17,7 @@ sealed class TimeUnit : Comparable<TimeUnit> {
         )
         operator fun minus(other: Samples) = this + (-other)
     }
+
     @Serializable
     data class Frames(val frames: Long, val frameRate: Double) : TimeUnit() {
         operator fun unaryMinus(): Frames = Frames(
@@ -30,9 +31,7 @@ sealed class TimeUnit : Comparable<TimeUnit> {
         operator fun minus(other: Frames) = this + (-other)
     }
 
-    override fun compareTo(other: TimeUnit): Int =
-        toKotlinDuration().compareTo(other.toKotlinDuration())
-
+    override fun compareTo(other: TimeUnit): Int = toKotlinDuration().compareTo(other.toKotlinDuration())
 }
 
 fun TimeUnit.toKotlinDuration() = when (this) {
@@ -45,5 +44,3 @@ operator fun TimeUnit.plus(other: TimeUnit): TimeUnit = when (this) {
     is TimeUnit.Frames if other is TimeUnit.Frames -> this + other
     else -> error("Cannot add ${this::class.simpleName} to ${other::class.simpleName}")
 }
-
-

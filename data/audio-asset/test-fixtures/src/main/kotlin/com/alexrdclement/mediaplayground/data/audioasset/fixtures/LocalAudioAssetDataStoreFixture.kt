@@ -8,7 +8,7 @@ import kotlinx.coroutines.Dispatchers
 
 class LocalAudioAssetDataStoreFixture(
     val transactionScope: FakeDatabaseTransactionScope = FakeDatabaseTransactionScope(
-        CoroutineScope(Dispatchers.Unconfined)
+        CoroutineScope(Dispatchers.Unconfined),
     ),
 ) {
     val databaseTransactionRunner = FakeDatabaseTransactionRunner(transactionScope)

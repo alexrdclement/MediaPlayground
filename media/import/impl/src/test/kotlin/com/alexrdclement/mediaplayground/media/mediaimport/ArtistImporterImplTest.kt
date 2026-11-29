@@ -84,7 +84,7 @@ class ArtistImporterImplTest {
     fun importTransaction_usesAlbumArtistName_whenProvided() = runTest {
         val result = fixture.transactionRunner.run {
             artistImporter.importTransaction(
-                audioMetadata.copy(artistName = "Track Artist", albumArtistName = "Album Artist")
+                audioMetadata.copy(artistName = "Track Artist", albumArtistName = "Album Artist"),
             )
         }
 
@@ -96,7 +96,7 @@ class ArtistImporterImplTest {
     fun importTransaction_fallsBackToArtistName_whenAlbumArtistNameIsNull() = runTest {
         val result = fixture.transactionRunner.run {
             artistImporter.importTransaction(
-                audioMetadata.copy(artistName = "Track Artist", albumArtistName = null)
+                audioMetadata.copy(artistName = "Track Artist", albumArtistName = null),
             )
         }
 

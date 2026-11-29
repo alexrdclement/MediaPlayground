@@ -12,6 +12,8 @@ import dev.zacsweers.metro.Binds
 @BindingContainer
 interface SyncModule {
     @Binds val LocalMediaAssetDataStore.bind: MediaAssetStore
+
     @Binds val LocalMediaAssetSyncStateDataStore.bind: MediaAssetSyncStateStore
+
     @Binds val MediaStoreTransactionRunnerImpl.bind: MediaStoreTransactionRunner
 }

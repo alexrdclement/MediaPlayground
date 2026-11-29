@@ -1,9 +1,9 @@
 plugins {
-    id(libs.plugins.alexrdclement.android.library.asProvider().get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.asProvider().get().pluginId)
 }
 
 android {
-    namespace = "com.alexrdclement.mediaplayground.media.metadata"
+    namespace = "com.alexrdclement.mediaplayground.media.metadata.api"
 }
 
 dependencies {

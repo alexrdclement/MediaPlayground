@@ -1,11 +1,11 @@
 package com.alexrdclement.mediaplayground.data.track.local
 
+import com.alexrdclement.media.store.FakeMediaStoreTransactionRunner
 import com.alexrdclement.mediaplayground.data.album.local.LocalAudioAlbumDataStore
 import com.alexrdclement.mediaplayground.data.artist.local.LocalArtistDataStore
 import com.alexrdclement.mediaplayground.data.image.local.LocalImageDataStore
 import com.alexrdclement.mediaplayground.database.fakes.FakeDatabaseTransactionRunner
 import com.alexrdclement.mediaplayground.database.fakes.FakeDatabaseTransactionScope
-import com.alexrdclement.media.store.FakeMediaStoreTransactionRunner
 import com.alexrdclement.mediaplayground.media.model.AlbumTrack
 import com.alexrdclement.mediaplayground.media.model.SimpleAlbum
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,10 @@ class LocalTrackDataStoreFixture(
     val imageDao get() = transactionScope.imageAssetDao
     val artistDao get() = transactionScope.artistDao
 
-    suspend fun putTrack(albumTrack: AlbumTrack, simpleAlbum: SimpleAlbum) {
+    suspend fun putTrack(
+        albumTrack: AlbumTrack,
+        simpleAlbum: SimpleAlbum,
+    ) {
         mediaStoreTransactionRunner.run {
             for (artist in simpleAlbum.artists) {
                 localArtistDataStore.put(artist)
@@ -61,11 +64,17 @@ class LocalTrackDataStoreFixture(
         }
     }
 
-    suspend fun putTracks(albumTracks: List<AlbumTrack>, simpleAlbum: SimpleAlbum) {
+    suspend fun putTracks(
+        albumTracks: List<AlbumTrack>,
+        simpleAlbum: SimpleAlbum,
+    ) {
         albumTracks.forEach { putTrack(it, simpleAlbum) }
     }
 
-    suspend fun deleteTrack(albumTrack: AlbumTrack, simpleAlbum: SimpleAlbum) {
+    suspend fun deleteTrack(
+        albumTrack: AlbumTrack,
+        simpleAlbum: SimpleAlbum,
+    ) {
         mediaStoreTransactionRunner.run {
             val trackCount = localAudioAlbumDataStore.getAlbumTrackCount(simpleAlbum.id)
             if (trackCount > 1) {
@@ -89,7 +98,10 @@ class LocalTrackDataStoreFixture(
         }
     }
 
-    suspend fun deleteTracks(albumTracks: List<AlbumTrack>, simpleAlbum: SimpleAlbum) {
+    suspend fun deleteTracks(
+        albumTracks: List<AlbumTrack>,
+        simpleAlbum: SimpleAlbum,
+    ) {
         albumTracks.forEach { deleteTrack(it, simpleAlbum) }
     }
 }

@@ -37,10 +37,17 @@ class LocalImageDataStore @Inject constructor(
     fun getImageCountFlow(): Flow<Int> = imageAssetDao.getImageCountFlow()
 
     suspend fun put(images: Set<Image>) = databaseTransactionRunner.run {
-        insertImageAssets(*images.map { Triple(it.toMediaItemEntity(), it.toMediaAssetRecord(), it.toImageEntity()) }.toTypedArray())
+        insertImageAssets(
+            *images.map {
+                Triple(it.toMediaItemEntity(), it.toMediaAssetRecord(), it.toImageEntity())
+            }.toTypedArray(),
+        )
     }
 
-    suspend fun updateImageNotes(imageId: ImageId, notes: String?) = databaseTransactionRunner.run {
+    suspend fun updateImageNotes(
+        imageId: ImageId,
+        notes: String?,
+    ) = databaseTransactionRunner.run {
         val image = imageAssetDao.getImage(imageId.value) ?: return@run
         imageAssetDao.update(image.imageAsset.copy(notes = notes))
     }

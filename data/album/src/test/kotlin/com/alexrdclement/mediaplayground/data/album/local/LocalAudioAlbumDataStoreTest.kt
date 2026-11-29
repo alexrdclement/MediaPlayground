@@ -7,10 +7,10 @@ import com.alexrdclement.mediaplayground.media.model.FakeArtist1
 import com.alexrdclement.mediaplayground.media.model.FakeArtist2
 import com.alexrdclement.mediaplayground.media.model.FakeImage1
 import com.alexrdclement.mediaplayground.media.model.FakeImage2
+import com.alexrdclement.mediaplayground.media.model.FakeLocalAlbumTrack1
 import com.alexrdclement.mediaplayground.media.model.FakeLocalSimpleAlbum1
 import com.alexrdclement.mediaplayground.media.model.FakeLocalSimpleAlbum2
-import com.alexrdclement.mediaplayground.media.model.FakeLocalAlbumTrack1
-import com.alexrdclement.testing.MainDispatcherRule
+import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

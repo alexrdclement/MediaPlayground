@@ -2,6 +2,8 @@ package com.alexrdclement.mediaplayground.media.mediaimport.di
 
 import com.alexrdclement.mediaplayground.media.mediaimport.AlbumImporter
 import com.alexrdclement.mediaplayground.media.mediaimport.AlbumImporterImpl
+import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporter
+import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.ArtistImporter
 import com.alexrdclement.mediaplayground.media.mediaimport.ArtistImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.AudioAssetImporter
@@ -12,8 +14,6 @@ import com.alexrdclement.mediaplayground.media.mediaimport.ImageImporter
 import com.alexrdclement.mediaplayground.media.mediaimport.ImageImporterImpl
 import com.alexrdclement.mediaplayground.media.mediaimport.MediaAssetImporter
 import com.alexrdclement.mediaplayground.media.mediaimport.MediaAssetImporterImpl
-import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporter
-import com.alexrdclement.mediaplayground.media.mediaimport.AlbumTrackImporterImpl
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 

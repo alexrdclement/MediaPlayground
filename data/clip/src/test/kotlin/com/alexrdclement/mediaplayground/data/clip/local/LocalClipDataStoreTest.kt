@@ -4,7 +4,7 @@ import com.alexrdclement.mediaplayground.data.clip.fixtures.LocalClipDataStoreFi
 import com.alexrdclement.mediaplayground.media.model.FakeClip1
 import com.alexrdclement.mediaplayground.media.model.FakeLocalClip1
 import com.alexrdclement.mediaplayground.media.model.FakeLocalMediaAsset1
-import com.alexrdclement.testing.MainDispatcherRule
+import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule

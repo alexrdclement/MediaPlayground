@@ -46,7 +46,10 @@ class CompleteAudioClipDaoTest {
         db.close()
     }
 
-    private fun assertCompleteAudioClipEquals(expected: CompleteAudioClip, actual: CompleteAudioClip?) {
+    private fun assertCompleteAudioClipEquals(
+        expected: CompleteAudioClip,
+        actual: CompleteAudioClip?,
+    ) {
         assertNotNull(actual)
         assertEquals(expected.clip, actual.clip)
         assertEquals(expected.audioAsset, actual.audioAsset)

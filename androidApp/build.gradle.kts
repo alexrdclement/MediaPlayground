@@ -1,6 +1,6 @@
 plugins {
-    id(libs.plugins.alexrdclement.android.application.asProvider().get().pluginId)
-    id(libs.plugins.alexrdclement.android.application.compose.get().pluginId)
+    id(libs.plugins.embarrasdf.android.application.asProvider().get().pluginId)
+    id(libs.plugins.embarrasdf.android.application.compose.get().pluginId)
     alias(libs.plugins.metro)
 }
 
@@ -39,7 +39,7 @@ android {
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -54,7 +54,6 @@ android {
 dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
-    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.metrox.viewmodel.compose)
     implementation(libs.palette.navigation)
 

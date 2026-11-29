@@ -26,10 +26,10 @@ import com.alexrdclement.mediaplayground.media.model.Track
 import com.alexrdclement.mediaplayground.media.model.TrackId
 import com.alexrdclement.mediaplayground.media.model.deletion.DeleteTrackPolicy
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
 
 class LocalTrackDataStore @Inject constructor(
     private val completeTrackDao: CompleteTrackDao,
@@ -59,7 +59,10 @@ class LocalTrackDataStore @Inject constructor(
         }
     }
 
-    suspend fun updateTrackTitle(id: TrackId, title: String) {
+    suspend fun updateTrackTitle(
+        id: TrackId,
+        title: String,
+    ) {
         databaseTransactionRunner.run {
             updateTrack(id.value, title)
         }
@@ -108,7 +111,10 @@ class LocalTrackDataStore @Inject constructor(
         }
     }
 
-    suspend fun updateTrackNotes(id: TrackId, notes: String?) {
+    suspend fun updateTrackNotes(
+        id: TrackId,
+        notes: String?,
+    ) {
         databaseTransactionRunner.run {
             val track = trackDao.getTrack(id.value) ?: return@run
             trackDao.update(track.copy(notes = notes))
@@ -117,7 +123,10 @@ class LocalTrackDataStore @Inject constructor(
         }
     }
 
-    suspend fun delete(id: TrackId, policy: DeleteTrackPolicy = DeleteTrackPolicy()) {
+    suspend fun delete(
+        id: TrackId,
+        policy: DeleteTrackPolicy = DeleteTrackPolicy(),
+    ) {
         databaseTransactionRunner.run {
             deleteTrack(id.value, policy)
         }

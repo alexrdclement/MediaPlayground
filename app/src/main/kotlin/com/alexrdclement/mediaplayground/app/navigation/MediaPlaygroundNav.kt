@@ -49,16 +49,16 @@ import com.alexrdclement.mediaplayground.feature.track.navigation.TrackDeleteRou
 import com.alexrdclement.mediaplayground.feature.track.navigation.TrackMetadataRoute
 import com.alexrdclement.mediaplayground.feature.track.navigation.trackMetadataEntryProvider
 import com.alexrdclement.mediaplayground.feature.track.navigation.trackMetadataNavGraph
-import com.alexrdclement.palette.components.layout.PeekSheetState
-import com.alexrdclement.palette.components.layout.rememberPeekSheetState
-import com.alexrdclement.palette.navigation.NavController
-import com.alexrdclement.palette.navigation.NavGraphRoute
-import com.alexrdclement.palette.navigation.NavKey
-import com.alexrdclement.palette.navigation.navGraph
-import com.alexrdclement.palette.navigation.rememberNavController
-import com.alexrdclement.palette.navigation.rememberNavState
-import com.alexrdclement.palette.navigation.toPathSegment
-import com.alexrdclement.uievent.UiEventState
+import com.embarrasdf.palette.components.layout.PeekSheetState
+import com.embarrasdf.palette.components.layout.rememberPeekSheetState
+import com.embarrasdf.palette.navigation.NavController
+import com.embarrasdf.palette.navigation.NavGraphRoute
+import com.embarrasdf.palette.navigation.NavKey
+import com.embarrasdf.palette.navigation.navGraph
+import com.embarrasdf.palette.navigation.rememberNavController
+import com.embarrasdf.palette.navigation.rememberNavState
+import com.embarrasdf.palette.navigation.toPathSegment
+import com.embarrasdf.uievent.UiEventState
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -163,8 +163,23 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
     coroutineScope: kotlinx.coroutines.CoroutineScope,
     mediaControlSheetState: PeekSheetState,
 ) {
-    mainCatalogEntryProvider(
+    mainCatalogEntries(navController = navController)
+    audioLibraryEntries(
         navController = navController,
+        coroutineScope = coroutineScope,
+        mediaControlSheetState = mediaControlSheetState,
+    )
+    albumEntries(navController = navController)
+    metadataEntries(navController = navController)
+    imageLibraryEntries(navController = navController)
+    playbackControlEntryProvider()
+    playerEntryProvider()
+    cameraEntryProvider()
+    errorEntryProvider(navController)
+}
+
+private fun EntryProviderScope<NavKey>.mainCatalogEntries(navController: NavController) {
+    mainCatalogEntryProvider(
         onItemClick = { item ->
             when (item) {
                 MainCatalogItem.AudioLibrary -> navController.navigate(AudioLibraryGraph)
@@ -174,8 +189,14 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
             }
         },
     )
+}
+
+private fun EntryProviderScope<NavKey>.audioLibraryEntries(
+    navController: NavController,
+    coroutineScope: kotlinx.coroutines.CoroutineScope,
+    mediaControlSheetState: PeekSheetState,
+) {
     audioLibraryEntryProvider(
-        navController = navController,
         onNavigateToPlayer = { _ ->
             coroutineScope.launch {
                 mediaControlSheetState.expand()
@@ -197,6 +218,9 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
             navController.navigate(TrackDeleteRoute(trackIdValue = trackId, displayName = displayName))
         },
     )
+}
+
+private fun EntryProviderScope<NavKey>.albumEntries(navController: NavController) {
     albumEntryProvider(
         navController = navController,
         onNavigateToAlbumMetadata = { albumId ->
@@ -221,6 +245,9 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
             navController.navigate(ImageMetadataRoute(imageIdValue = imageId.value))
         },
     )
+}
+
+private fun EntryProviderScope<NavKey>.metadataEntries(navController: NavController) {
     trackMetadataEntryProvider(
         navController = navController,
         onNavigateToTrackDelete = { trackId, displayName ->
@@ -236,8 +263,16 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
             navController.navigate(ArtistDeleteRoute(artistIdValue = artistId, displayName = displayName))
         },
     )
-    imageLibraryEntryProvider(
+    imageMetadataEntryProvider(
         navController = navController,
+        onNavigateToImageDelete = { imageId, displayName ->
+            navController.navigate(ImageDeleteRoute(imageIdValue = imageId, displayName = displayName))
+        },
+    )
+}
+
+private fun EntryProviderScope<NavKey>.imageLibraryEntries(navController: NavController) {
+    imageLibraryEntryProvider(
         onNavigateToImageMetadata = { imageId ->
             navController.navigate(ImageMetadataRoute(imageIdValue = imageId.value))
         },
@@ -245,14 +280,4 @@ fun EntryProviderScope<NavKey>.mediaPlaygroundEntryProvider(
             navController.navigate(ImageDeleteRoute(imageIdValue = imageId, displayName = displayName))
         },
     )
-    imageMetadataEntryProvider(
-        navController = navController,
-        onNavigateToImageDelete = { imageId, displayName ->
-            navController.navigate(ImageDeleteRoute(imageIdValue = imageId, displayName = displayName))
-        },
-    )
-    playbackControlEntryProvider(navController)
-    playerEntryProvider(navController)
-    cameraEntryProvider(navController)
-    errorEntryProvider(navController)
 }

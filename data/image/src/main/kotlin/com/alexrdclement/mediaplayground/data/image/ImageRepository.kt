@@ -13,6 +13,9 @@ interface ImageRepository {
     fun getImageCountFlow(): Flow<Int>
     suspend fun import(uris: List<Uri>)
     suspend fun put(images: Set<Image>)
-    suspend fun updateImageNotes(id: ImageId, notes: String?)
+    suspend fun updateImageNotes(
+        id: ImageId,
+        notes: String?,
+    )
     suspend fun delete(id: ImageId)
 }

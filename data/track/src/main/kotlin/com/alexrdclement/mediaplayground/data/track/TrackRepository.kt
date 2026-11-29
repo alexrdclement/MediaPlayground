@@ -12,8 +12,14 @@ interface TrackRepository {
     suspend fun getTrack(id: TrackId): Track?
     fun getTrackCountFlow(): Flow<Int>
     fun getTrackPagingData(config: PagingConfig): Flow<PagingData<Track>>
-    suspend fun updateTrackTitle(id: TrackId, title: String)
-    suspend fun updateTrackNotes(id: TrackId, notes: String?)
+    suspend fun updateTrackTitle(
+        id: TrackId,
+        title: String,
+    )
+    suspend fun updateTrackNotes(
+        id: TrackId,
+        notes: String?,
+    )
     suspend fun delete(id: TrackId)
     fun importTracksFromDisk(uris: List<Uri>): Flow<Map<Uri, TrackImportState>>
     fun getTrackImportProgress(): Flow<Map<Uri, TrackImportState>>

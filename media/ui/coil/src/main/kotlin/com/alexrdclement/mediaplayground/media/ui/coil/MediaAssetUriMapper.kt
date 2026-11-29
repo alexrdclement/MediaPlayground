@@ -5,7 +5,10 @@ import coil3.request.Options
 import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
 
 class MediaAssetUriMapper : Mapper<String, MediaAssetUri> {
-    override fun map(data: String, options: Options): MediaAssetUri? {
+    override fun map(
+        data: String,
+        options: Options,
+    ): MediaAssetUri? {
         val scheme = data.substringBefore("://", missingDelimiterValue = "")
         if (scheme !in MediaAssetUri.Scheme.values) return null
         return try {

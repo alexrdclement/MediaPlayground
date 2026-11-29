@@ -2,8 +2,6 @@ package com.alexrdclement.mediaplayground.feature.album
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alexrdclement.logging.Logger
-import com.alexrdclement.logging.error
 import com.alexrdclement.mediaplayground.data.album.AudioAlbumRepository
 import com.alexrdclement.mediaplayground.media.engine.PlaylistError
 import com.alexrdclement.mediaplayground.media.engine.playPause
@@ -18,6 +16,8 @@ import com.alexrdclement.mediaplayground.media.session.isPlaying
 import com.alexrdclement.mediaplayground.media.session.loadedMediaItem
 import com.alexrdclement.mediaplayground.media.session.playlistState
 import com.alexrdclement.mediaplayground.ui.model.TrackUi
+import com.embarrasdf.logging.Logger
+import com.embarrasdf.logging.error
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 
 @AssistedInject
 class AlbumViewModel(
-    @Assisted private val albumIdValue: String,
+    @Assisted albumIdValue: String,
     private val logger: Logger,
     albumRepository: AudioAlbumRepository,
     private val mediaSessionControl: MediaSessionControl,
@@ -47,14 +47,14 @@ class AlbumViewModel(
     private val albumId: AudioAlbumId = AudioAlbumId(albumIdValue)
 
     private companion object {
-        private const val tag = "AlbumViewModel"
-        private fun tag(methodName: String) = "$tag#$methodName"
+        private const val Tag = "AlbumViewModel"
+        private fun tag(methodName: String) = "$Tag#$methodName"
     }
 
-    private val _hasLoadedAlbum = MutableStateFlow(false)
+    private val hasLoadedAlbum = MutableStateFlow(false)
 
     private val album = albumRepository.getAlbumFlow(albumId)
-        .onEach { if (it != null) _hasLoadedAlbum.value = true }
+        .onEach { if (it != null) hasLoadedAlbum.value = true }
         .stateIn(
             scope = viewModelScope,
             started = WhileSubscribed(5_000L),
@@ -78,7 +78,7 @@ class AlbumViewModel(
         album,
         isPlaying,
         loadedMediaItem,
-        _hasLoadedAlbum,
+        hasLoadedAlbum,
     ) { album, isPlaying, loadedMediaItem, hasLoadedAlbum ->
         if (album == null) {
             return@combine if (hasLoadedAlbum) AlbumUiState.NotFound else AlbumUiState.Loading
@@ -89,7 +89,7 @@ class AlbumViewModel(
             TrackUi(
                 track = albumTrack.track,
                 trackNumber = albumTrack.trackNumber,
-                subtitle = album.artists.joinToString { it.name ?: "" },
+                subtitle = album.artists.joinToString { it.name.orEmpty() },
                 isLoaded = albumTrack.track.id == loadedMediaItem?.id,
                 isPlayable = albumTrack.track.isPlayable,
                 isPlaying = isPlaying && albumTrack.track.id == loadedMediaItem?.id,
@@ -168,7 +168,7 @@ class AlbumViewModel(
         }
     }
 
-    fun onTrackPlayPauseClick(trackUi: TrackUi) {
+    fun onTrackPlayPauseClick() {
         viewModelScope.launch {
             with(mediaSessionControl.getMediaEngineControl()) {
                 transportControl.playPause()

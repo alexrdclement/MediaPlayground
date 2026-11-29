@@ -31,5 +31,8 @@ object FakeUri : Uri() {
     override fun getLastPathSegment(): String? = null
     override fun buildUpon(): Builder = Builder()
     override fun describeContents(): Int = 0
-    override fun writeToParcel(dest: Parcel, flags: Int) {}
+    override fun writeToParcel(
+        dest: Parcel,
+        flags: Int,
+    ) {}
 }

@@ -2,9 +2,9 @@ package com.alexrdclement.mediaplayground.database.transaction
 
 import com.alexrdclement.mediaplayground.database.model.AudioAsset
 import com.alexrdclement.mediaplayground.database.model.AudioAssetArtistCrossRef
-import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 import com.alexrdclement.mediaplayground.database.model.MediaAsset
 import com.alexrdclement.mediaplayground.database.model.MediaItem
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
 
 context(scope: DatabaseTransactionScope)
 suspend fun insertAudioAsset(

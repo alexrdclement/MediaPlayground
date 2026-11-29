@@ -1,10 +1,10 @@
 package com.alexrdclement.mediaplayground.data.artist.local
 
-import com.alexrdclement.mediaplayground.database.mapping.toArtistEntity
 import com.alexrdclement.mediaplayground.database.fakes.FakeDatabaseTransactionRunner
 import com.alexrdclement.mediaplayground.database.fakes.FakeDatabaseTransactionScope
+import com.alexrdclement.mediaplayground.database.mapping.toArtistEntity
 import com.alexrdclement.mediaplayground.media.model.FakeArtist1
-import com.alexrdclement.testing.MainDispatcherRule
+import com.embarrasdf.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first

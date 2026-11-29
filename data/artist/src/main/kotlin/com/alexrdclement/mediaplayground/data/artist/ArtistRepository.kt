@@ -9,7 +9,13 @@ interface ArtistRepository {
     suspend fun getArtistByName(name: String): Artist?
     suspend fun getArtistAlbumCount(artistId: ArtistId): Int
     suspend fun put(artist: Artist)
-    suspend fun updateArtistName(id: ArtistId, name: String?)
-    suspend fun updateArtistNotes(id: ArtistId, notes: String?)
+    suspend fun updateArtistName(
+        id: ArtistId,
+        name: String?,
+    )
+    suspend fun updateArtistNotes(
+        id: ArtistId,
+        notes: String?,
+    )
     suspend fun delete(id: ArtistId)
 }

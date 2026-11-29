@@ -7,8 +7,8 @@ import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.AudioAlbumId
 import com.alexrdclement.mediaplayground.media.session.MediaSessionState
 import com.alexrdclement.mediaplayground.media.session.loadedMediaItem
-import com.alexrdclement.uievent.UiEventState
-import com.alexrdclement.uievent.fire
+import com.embarrasdf.uievent.UiEventState
+import com.embarrasdf.uievent.fire
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -21,19 +21,19 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-sealed class AlbumMetadataUiState {
-    data object Loading : AlbumMetadataUiState()
+sealed interface AlbumMetadataUiState {
+    data object Loading : AlbumMetadataUiState
     data class Loaded(
         val album: AudioAlbum,
         val isSaving: Boolean = false,
         val isMediaItemLoaded: Boolean = false,
-    ) : AlbumMetadataUiState()
-    data object Error : AlbumMetadataUiState()
+    ) : AlbumMetadataUiState
+    data object Error : AlbumMetadataUiState
 }
 
 @AssistedInject
 class AlbumMetadataViewModel(
-    @Assisted private val albumIdValue: String,
+    @Assisted albumIdValue: String,
     private val albumRepository: AudioAlbumRepository,
     mediaSessionState: MediaSessionState,
 ) : ViewModel() {
@@ -48,23 +48,29 @@ class AlbumMetadataViewModel(
     val savedEvent = UiEventState<Unit?>()
     val deletedEvent = UiEventState<Unit?>()
 
-    private val _isSaving = MutableStateFlow(false)
+    private val isSaving = MutableStateFlow(false)
     private var hasLoaded = false
 
     val uiState: StateFlow<AlbumMetadataUiState> = combine(
         albumRepository.getAlbumFlow(albumId),
-        _isSaving,
+        isSaving,
         mediaSessionState.loadedMediaItem,
     ) { album, isSaving, loadedMediaItem ->
-        if (album == null) AlbumMetadataUiState.Error
-        else AlbumMetadataUiState.Loaded(
-            album = album,
-            isSaving = isSaving,
-            isMediaItemLoaded = loadedMediaItem != null,
-        )
+        if (album == null) {
+            AlbumMetadataUiState.Error
+        } else {
+            AlbumMetadataUiState.Loaded(
+                album = album,
+                isSaving = isSaving,
+                isMediaItemLoaded = loadedMediaItem != null,
+            )
+        }
     }.onEach { state ->
-        if (state is AlbumMetadataUiState.Loaded) hasLoaded = true
-        else if (state is AlbumMetadataUiState.Error && hasLoaded) deletedEvent.fire()
+        if (state is AlbumMetadataUiState.Loaded) {
+            hasLoaded = true
+        } else if (state is AlbumMetadataUiState.Error && hasLoaded) {
+            deletedEvent.fire()
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -75,15 +81,15 @@ class AlbumMetadataViewModel(
         title: String,
         notes: String?,
     ) {
-        if (_isSaving.value) return
-        _isSaving.value = true
+        if (isSaving.value) return
+        isSaving.value = true
         viewModelScope.launch {
             try {
-                albumRepository.updateAlbumTitle(albumId, title)
-                albumRepository.updateAlbumNotes(albumId, notes)
+                albumRepository.updateAlbumTitle(id = albumId, title = title)
+                albumRepository.updateAlbumNotes(id = albumId, notes = notes)
                 savedEvent.fire()
             } finally {
-                _isSaving.value = false
+                isSaving.value = false
             }
         }
     }

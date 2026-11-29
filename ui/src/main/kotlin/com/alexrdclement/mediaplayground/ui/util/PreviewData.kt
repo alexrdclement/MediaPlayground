@@ -21,7 +21,6 @@ import com.alexrdclement.mediaplayground.media.model.MediaAssetUri
 import com.alexrdclement.mediaplayground.ui.model.MediaItemUi
 import kotlin.time.Instant
 
-
 val PreviewArtist1 = FakeArtist1
 
 val PreviewSimpleAlbum1 = FakeSimpleAlbum1
@@ -51,19 +50,19 @@ val PreviewAlbums1 = FakeAlbums1
 val PreviewTrackUi1 = MediaItemUi.from(
     mediaItem = PreviewTrack1,
     loadedMediaItem = null,
-    isPlaying = false
+    isPlaying = false,
 )
 
 val PreviewTrackUi2 = MediaItemUi.from(
     mediaItem = PreviewTrack2,
     loadedMediaItem = null,
-    isPlaying = false
+    isPlaying = false,
 )
 
 val PreviewTrackUi3 = MediaItemUi.from(
     mediaItem = PreviewTrack3,
     loadedMediaItem = null,
-    isPlaying = false
+    isPlaying = false,
 )
 
 val PreviewTracks1 = FakeTracks1

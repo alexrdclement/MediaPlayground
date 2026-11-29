@@ -1,5 +1,5 @@
 plugins {
-    id(libs.plugins.alexrdclement.android.library.test.fixtures.get().pluginId)
+    id(libs.plugins.embarrasdf.android.library.test.fixtures.get().pluginId)
 }
 
 android {
@@ -16,6 +16,6 @@ dependencies {
     implementation(libs.paging)
     implementation(libs.paging.testing)
 
-    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

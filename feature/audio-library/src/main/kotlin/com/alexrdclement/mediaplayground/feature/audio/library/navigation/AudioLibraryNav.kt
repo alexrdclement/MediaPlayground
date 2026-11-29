@@ -2,21 +2,19 @@ package com.alexrdclement.mediaplayground.feature.audio.library.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import com.alexrdclement.mediaplayground.feature.audio.library.AudioLibraryScreen
-import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.AlbumId
+import com.alexrdclement.mediaplayground.media.model.AudioAlbum
 import com.alexrdclement.mediaplayground.media.model.AudioAlbumId
 import com.alexrdclement.mediaplayground.media.model.MediaItem
 import com.alexrdclement.mediaplayground.media.model.TrackId
-import com.alexrdclement.palette.navigation.NavController
-import com.alexrdclement.palette.navigation.NavGraphBuilder
-import com.alexrdclement.palette.navigation.NavKey
+import com.embarrasdf.palette.navigation.NavGraphBuilder
+import com.embarrasdf.palette.navigation.NavKey
 
 fun NavGraphBuilder.audioLibraryNavGraph() {
     route(AudioLibraryGraph)
 }
 
 fun EntryProviderScope<NavKey>.audioLibraryEntryProvider(
-    navController: NavController,
     onNavigateToPlayer: (MediaItem) -> Unit,
     onNavigateToAlbum: (AudioAlbum) -> Unit,
     onNavigateToTrackMetadata: (TrackId) -> Unit = {},
@@ -28,8 +26,8 @@ fun EntryProviderScope<NavKey>.audioLibraryEntryProvider(
         AudioLibraryScreen(
             onNavigateToPlayer = onNavigateToPlayer,
             onNavigateToAlbum = onNavigateToAlbum,
-            onNavigateToTrackMetadata = { onNavigateToTrackMetadata(TrackId(it)) },
-            onNavigateToAlbumMetadata = { onNavigateToAlbumMetadata(AudioAlbumId(it)) },
+            onNavigateToTrackMetadata = { trackId -> onNavigateToTrackMetadata(TrackId(trackId)) },
+            onNavigateToAlbumMetadata = { albumId -> onNavigateToAlbumMetadata(AudioAlbumId(albumId)) },
             onNavigateToAlbumDelete = onNavigateToAlbumDelete,
             onNavigateToTrackDelete = onNavigateToTrackDelete,
         )

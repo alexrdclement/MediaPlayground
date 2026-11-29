@@ -16,7 +16,7 @@ class PlaylistControlImpl @Inject constructor(
     override val playlistState: PlaylistState,
     private val mediaControllerHolder: MediaControllerHolder,
     private val pathProvider: PathProvider,
-): PlaylistControl {
+) : PlaylistControl {
 
     override suspend fun load(mediaItem: MediaItem) {
         return when (mediaItem) {

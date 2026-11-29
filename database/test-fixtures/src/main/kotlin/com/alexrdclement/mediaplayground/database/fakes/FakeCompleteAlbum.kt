@@ -7,12 +7,12 @@ val FakeCompleteAlbum1 = CompleteAlbum(
     tracks = listOf(
         FakeCompleteTrack1,
         FakeCompleteTrack2,
-    )
+    ),
 )
 
 val FakeCompleteAlbum2 = FakeCompleteAlbum1.copy(
     simpleAlbum = FakeSimpleAlbum2,
     tracks = listOf(
         FakeCompleteTrack3,
-    )
+    ),
 )

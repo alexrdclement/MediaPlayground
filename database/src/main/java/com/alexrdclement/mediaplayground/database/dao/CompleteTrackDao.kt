@@ -13,7 +13,9 @@ interface CompleteTrackDao {
     fun getTrackCountFlow(): Flow<Int>
 
     @Transaction
-    @Query("SELECT tracks.* FROM tracks JOIN media_items ON tracks.id = media_items.id ORDER BY media_items.modified_at DESC")
+    @Query(
+        "SELECT tracks.* FROM tracks JOIN media_items ON tracks.id = media_items.id ORDER BY media_items.modified_at DESC",
+    )
     fun getTracksPagingSource(): PagingSource<Int, CompleteTrack>
 
     @Transaction
@@ -25,6 +27,8 @@ interface CompleteTrackDao {
     fun getTrackFlow(id: String): Flow<CompleteTrack?>
 
     @Transaction
-    @Query("SELECT tracks.* FROM tracks INNER JOIN track_clips ON tracks.id = track_clips.track_id WHERE track_clips.clip_id = :clipId LIMIT 1")
+    @Query(
+        "SELECT tracks.* FROM tracks INNER JOIN track_clips ON tracks.id = track_clips.track_id WHERE track_clips.clip_id = :clipId LIMIT 1",
+    )
     suspend fun getTrackByClipId(clipId: String): CompleteTrack?
 }

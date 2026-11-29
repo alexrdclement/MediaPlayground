@@ -103,7 +103,7 @@ val FakeCompleteTrack1 = CompleteTrack(
         CompleteAlbumRef(
             albumTrackCrossRef = FakeAlbumTrackCrossRef1,
             simpleAlbum = FakeSimpleAlbum1,
-        )
+        ),
     ),
     clips = listOf(FakeCompleteTrackClip1),
 )
@@ -116,7 +116,7 @@ val FakeCompleteTrack2 = CompleteTrack(
         CompleteAlbumRef(
             albumTrackCrossRef = FakeAlbumTrackCrossRef2,
             simpleAlbum = FakeSimpleAlbum1,
-        )
+        ),
     ),
     clips = listOf(FakeCompleteTrackClip2),
 )
@@ -129,7 +129,7 @@ val FakeCompleteTrack3 = CompleteTrack(
         CompleteAlbumRef(
             albumTrackCrossRef = FakeAlbumTrackCrossRef3,
             simpleAlbum = FakeSimpleAlbum2,
-        )
+        ),
     ),
     clips = listOf(FakeCompleteTrackClip3),
 )

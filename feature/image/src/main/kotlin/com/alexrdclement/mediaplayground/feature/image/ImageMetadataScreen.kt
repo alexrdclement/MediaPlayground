@@ -12,29 +12,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.ui.components.MediaItemArtwork
+import com.alexrdclement.mediaplayground.ui.components.metadata.MetadataContentStyle
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPadding
+import com.alexrdclement.mediaplayground.ui.theme.component.layout.metadataContent
 import com.alexrdclement.mediaplayground.ui.util.PreviewImage1
-import com.alexrdclement.palette.components.core.Button
-import com.alexrdclement.palette.components.core.IndeterminateProgressIndicator
-import com.alexrdclement.palette.components.core.Text
-import com.alexrdclement.palette.components.core.TextField
-import com.alexrdclement.palette.components.layout.FloatingAction
-import com.alexrdclement.palette.components.layout.Scaffold
-import com.alexrdclement.palette.components.layout.TopBar
-import com.alexrdclement.palette.components.navigation.BackNavigationButton
-import com.alexrdclement.palette.components.util.plus
-import com.alexrdclement.palette.theme.PaletteTheme
-import com.alexrdclement.palette.theme.styles.ButtonStyleToken
+import com.embarrasdf.palette.components.core.Button
+import com.embarrasdf.palette.components.core.IndeterminateProgressIndicator
+import com.embarrasdf.palette.components.core.Text
+import com.embarrasdf.palette.components.core.TextField
+import com.embarrasdf.palette.components.core.copy
+import com.embarrasdf.palette.components.layout.FloatingAction
+import com.embarrasdf.palette.components.util.plus
+import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.components.layout.Scaffold
+import com.embarrasdf.palette.theme.components.layout.TopBar
+import com.embarrasdf.palette.theme.components.navigation.BackNavigationButton
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import java.util.Locale
 
 @Composable
 fun ImageMetadataScreen(
@@ -42,17 +46,19 @@ fun ImageMetadataScreen(
     onNavigateBack: () -> Unit,
     onNavigateToDelete: (displayName: String) -> Unit = {},
 ) {
-    val viewModel: ImageMetadataViewModel = assistedMetroViewModel<ImageMetadataViewModel, ImageMetadataViewModel.Factory>(
-        key = imageId.value,
-    ) {
-        create(imageId.value)
-    }
+    val viewModel: ImageMetadataViewModel =
+        assistedMetroViewModel<ImageMetadataViewModel, ImageMetadataViewModel.Factory>(
+            key = imageId.value,
+        ) {
+            create(imageId.value)
+        }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle(ImageMetadataUiState.Loading)
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     LaunchedEffect(Unit) {
-        viewModel.savedEvent.collect { onNavigateBack() }
+        viewModel.savedEvent.collect { currentOnNavigateBack() }
     }
     LaunchedEffect(Unit) {
-        viewModel.deletedEvent.collect { onNavigateBack() }
+        viewModel.deletedEvent.collect { currentOnNavigateBack() }
     }
     ImageMetadataScreen(
         uiState = uiState,
@@ -68,29 +74,37 @@ fun ImageMetadataScreen(
     uiState: ImageMetadataUiState,
     onNavigateBack: () -> Unit,
     onSaveClick: (notes: String?) -> Unit,
+    modifier: Modifier = Modifier,
     onNavigateToDelete: (displayName: String) -> Unit = {},
 ) {
-    val notesState = rememberTextFieldState()
-    LaunchedEffect((uiState as? ImageMetadataUiState.Loaded)?.image?.id) {
-        val loaded = uiState as? ImageMetadataUiState.Loaded ?: return@LaunchedEffect
-        notesState.edit { replace(0, length, loaded.image.notes ?: "") }
+    val loadedImage = (uiState as? ImageMetadataUiState.Loaded)?.image
+    val notesState = remember(loadedImage?.id) {
+        TextFieldState(initialText = loadedImage?.notes.orEmpty())
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopBar(
-                title = { Text("Image", style = PaletteTheme.styles.text.headline) },
+                title = { Text(text = "Image", style = PaletteTheme.component.core.text.headline) },
                 navButton = { BackNavigationButton(onClick = onNavigateBack) },
                 actions = if (uiState is ImageMetadataUiState.Loaded) {
                     {
                         Button(
-                            style = ButtonStyleToken.Secondary,
+                            style = PaletteTheme.component.core.button.secondary,
                             onClick = { onNavigateToDelete(uiState.image.uri.toUriString()) },
                         ) {
-                            Text("Delete", style = PaletteTheme.styles.text.labelLarge)
+                            Text(
+                                text = "Delete",
+                                style = PaletteTheme.component.core.text.labelLarge.copy(
+                                    color = PaletteTheme.semantic.color.secondary,
+                                ),
+                            )
                         }
                     }
-                } else null,
+                } else {
+                    null
+                },
             )
         },
         floatingAction = {
@@ -100,18 +114,21 @@ fun ImageMetadataScreen(
                     FloatingAction(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .mediaControlSheetPadding(uiState.isMediaItemLoaded)
+                            .mediaControlSheetPadding(uiState.isMediaItemLoaded),
+                        style = PaletteTheme.component.layout.floatingAction,
                     ) {
                         Button(
-                            style = ButtonStyleToken.Primary,
+                            style = PaletteTheme.component.core.button.primary,
                             onClick = { onSaveClick(notesState.text.toString().ifBlank { null }) },
                             enabled = !uiState.isSaving,
                             modifier = Modifier
-                                .padding(PaletteTheme.spacing.medium),
+                                .padding(PaletteTheme.semantic.dimension.spacing.medium),
                         ) {
                             Text(
                                 text = if (uiState.isSaving) "Saving\u2026" else "Save",
-                                style = PaletteTheme.styles.text.labelLarge,
+                                style = PaletteTheme.component.core.text.labelLarge.copy(
+                                    color = PaletteTheme.semantic.color.onPrimary,
+                                ),
                             )
                         }
                     }
@@ -120,13 +137,21 @@ fun ImageMetadataScreen(
             }
         },
     ) { innerPadding ->
+        val contentStyle = PaletteTheme.component.layout.metadataContent
         when (uiState) {
-            ImageMetadataUiState.Loading -> IndeterminateProgressIndicator()
-            ImageMetadataUiState.Error -> Text("Failed to load image.")
+            ImageMetadataUiState.Loading -> IndeterminateProgressIndicator(
+                style = PaletteTheme.component.core.progressIndicator,
+            )
+            ImageMetadataUiState.Error -> Text(
+                text = "Failed to load image.",
+                style = PaletteTheme.component.core.text.bodyMedium,
+            )
             is ImageMetadataUiState.Loaded -> LoadedContent(
                 state = uiState,
                 notesState = notesState,
-                contentPadding = innerPadding,
+                style = contentStyle.copy(
+                    contentPadding = contentStyle.contentPadding.plus(innerPadding),
+                ),
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -138,9 +163,9 @@ private fun MetadataField(
     label: String,
     value: String?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.small)) {
-        Text(label, style = PaletteTheme.styles.text.titleMedium)
-        Text(value ?: "Unknown", style = PaletteTheme.styles.text.bodyMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(PaletteTheme.semantic.dimension.spacing.small)) {
+        Text(text = label, style = PaletteTheme.component.core.text.titleMedium)
+        Text(text = value ?: "Unknown", style = PaletteTheme.component.core.text.bodyMedium)
     }
 }
 
@@ -148,19 +173,19 @@ private fun MetadataField(
 private fun LoadedContent(
     state: ImageMetadataUiState.Loaded,
     notesState: TextFieldState,
-    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    style: MetadataContentStyle = MetadataContentStyle(),
 ) {
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.medium),
-        contentPadding = contentPadding.plus(PaletteTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(style.contentSpacing),
+        contentPadding = style.contentPadding,
         modifier = modifier,
     ) {
         item {
             MediaItemArtwork(
                 uri = state.image.uri,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             )
         }
         item {
@@ -191,15 +216,19 @@ private fun LoadedContent(
             val lon = state.image.gpsLongitude
             MetadataField(
                 label = "Location",
-                value = if (lat != null && lon != null) "%.6f, %.6f".format(lat, lon) else null,
+                value = if (lat != null && lon != null) {
+                    "%.6f, %.6f".format(locale = Locale.getDefault(), lat, lon)
+                } else {
+                    null
+                },
             )
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.small)) {
-                Text("Notes", style = PaletteTheme.styles.text.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(style.sectionSpacing)) {
+                Text(text = "Notes", style = style.labelStyle)
                 TextField(
                     state = notesState,
-                    textStyle = PaletteTheme.styles.text.bodyMedium,
+                    style = style.textFieldStyle,
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5),
                     modifier = Modifier.fillMaxWidth(),
                 )

@@ -1,9 +1,9 @@
 package com.alexrdclement.mediaplayground.media.model
 
+import com.alexrdclement.mediaplayground.media.model.toKotlinDuration
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.time.Instant
-import com.alexrdclement.mediaplayground.media.model.toKotlinDuration
 
 val FakeTrack1 = AudioTrack(
     id = FakeSimpleTrack1.id,

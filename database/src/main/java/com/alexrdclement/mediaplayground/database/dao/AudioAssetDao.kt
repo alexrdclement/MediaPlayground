@@ -18,7 +18,9 @@ interface AudioAssetDao {
     suspend fun getAudioAsset(id: String): CompleteAudioAsset?
 
     @Transaction
-    @Query("SELECT audio_assets.* FROM audio_assets INNER JOIN media_assets ON audio_assets.id = media_assets.id WHERE media_assets.file_name = :fileName LIMIT 1")
+    @Query(
+        "SELECT audio_assets.* FROM audio_assets INNER JOIN media_assets ON audio_assets.id = media_assets.id WHERE media_assets.file_name = :fileName LIMIT 1",
+    )
     suspend fun getAudioAssetByFileName(fileName: String): CompleteAudioAsset?
 
     @Transaction

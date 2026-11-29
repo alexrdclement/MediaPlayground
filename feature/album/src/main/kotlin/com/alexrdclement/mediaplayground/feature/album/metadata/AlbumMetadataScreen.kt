@@ -2,46 +2,46 @@ package com.alexrdclement.mediaplayground.feature.album.metadata
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alexrdclement.mediaplayground.media.model.AlbumId
-import com.alexrdclement.mediaplayground.media.model.Image
 import com.alexrdclement.mediaplayground.media.model.Artist
+import com.alexrdclement.mediaplayground.media.model.Image
+import com.alexrdclement.mediaplayground.ui.components.metadata.MetadataContentStyle
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPadding
+import com.alexrdclement.mediaplayground.ui.theme.component.layout.metadataContent
 import com.alexrdclement.mediaplayground.ui.util.PreviewAlbum1
-import com.alexrdclement.palette.components.core.Button
-import com.alexrdclement.palette.components.core.Surface
-import com.alexrdclement.palette.components.core.IndeterminateProgressIndicator
-import com.alexrdclement.palette.components.core.Text
-import com.alexrdclement.palette.components.core.TextField
-import com.alexrdclement.palette.components.layout.FloatingAction
-import com.alexrdclement.palette.components.layout.Scaffold
-import com.alexrdclement.palette.components.layout.TopBar
-import com.alexrdclement.palette.components.navigation.BackNavigationButton
-import com.alexrdclement.palette.components.util.plus
-import com.alexrdclement.palette.theme.PaletteTheme
-import com.alexrdclement.palette.theme.styles.ButtonStyleToken
+import com.embarrasdf.palette.components.core.Button
+import com.embarrasdf.palette.components.core.IndeterminateProgressIndicator
+import com.embarrasdf.palette.components.core.Text
+import com.embarrasdf.palette.components.core.TextField
+import com.embarrasdf.palette.components.core.copy
+import com.embarrasdf.palette.components.layout.FloatingAction
+import com.embarrasdf.palette.components.util.plus
+import com.embarrasdf.palette.theme.PaletteTheme
+import com.embarrasdf.palette.theme.components.core.Surface
+import com.embarrasdf.palette.theme.components.layout.Scaffold
+import com.embarrasdf.palette.theme.components.layout.TopBar
+import com.embarrasdf.palette.theme.components.navigation.BackNavigationButton
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
@@ -52,17 +52,19 @@ fun AlbumMetadataScreen(
     onNavigateToArtistMetadata: (artistId: String) -> Unit = {},
     onNavigateToImageMetadata: (imageIdValue: String) -> Unit = {},
 ) {
-    val viewModel: AlbumMetadataViewModel = assistedMetroViewModel<AlbumMetadataViewModel, AlbumMetadataViewModel.Factory>(
-        key = albumId.value,
-    ) {
-        create(albumId.value)
-    }
+    val viewModel: AlbumMetadataViewModel =
+        assistedMetroViewModel<AlbumMetadataViewModel, AlbumMetadataViewModel.Factory>(
+            key = albumId.value,
+        ) {
+            create(albumId.value)
+        }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle(AlbumMetadataUiState.Loading)
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     LaunchedEffect(Unit) {
-        viewModel.savedEvent.collect { onNavigateBack() }
+        viewModel.savedEvent.collect { currentOnNavigateBack() }
     }
     LaunchedEffect(Unit) {
-        viewModel.deletedEvent.collect { onNavigateBack() }
+        viewModel.deletedEvent.collect { currentOnNavigateBack() }
     }
     AlbumMetadataScreen(
         uiState = uiState,
@@ -80,33 +82,42 @@ fun AlbumMetadataScreen(
     uiState: AlbumMetadataUiState,
     onNavigateBack: () -> Unit,
     onSaveClick: (title: String, notes: String?) -> Unit,
+    modifier: Modifier = Modifier,
     onNavigateToDelete: (displayName: String) -> Unit = {},
     onNavigateToArtistMetadata: (artistId: String) -> Unit = {},
     onNavigateToImageMetadata: (imageIdValue: String) -> Unit = {},
 ) {
-    val titleState = rememberTextFieldState()
-    val notesState = rememberTextFieldState()
-    LaunchedEffect((uiState as? AlbumMetadataUiState.Loaded)?.album?.id) {
-        val loaded = uiState as? AlbumMetadataUiState.Loaded ?: return@LaunchedEffect
-        titleState.edit { replace(0, length, loaded.album.title) }
-        notesState.edit { replace(0, length, loaded.album.notes ?: "") }
+    val loadedAlbum = (uiState as? AlbumMetadataUiState.Loaded)?.album
+    val titleState = remember(loadedAlbum?.id) {
+        TextFieldState(initialText = loadedAlbum?.title.orEmpty())
+    }
+    val notesState = remember(loadedAlbum?.id) {
+        TextFieldState(initialText = loadedAlbum?.notes.orEmpty())
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopBar(
-                title = { Text("Album", style = PaletteTheme.styles.text.headline) },
+                title = { Text(text = "Album", style = PaletteTheme.component.core.text.headline) },
                 navButton = { BackNavigationButton(onClick = onNavigateBack) },
                 actions = if (uiState is AlbumMetadataUiState.Loaded) {
                     {
                         Button(
-                            style = ButtonStyleToken.Secondary,
+                            style = PaletteTheme.component.core.button.secondary,
                             onClick = { onNavigateToDelete(uiState.album.title) },
                         ) {
-                            Text("Delete", style = PaletteTheme.styles.text.labelLarge)
+                            Text(
+                                text = "Delete",
+                                style = PaletteTheme.component.core.text.labelLarge.copy(
+                                    color = PaletteTheme.semantic.color.secondary,
+                                ),
+                            )
                         }
                     }
-                } else null,
+                } else {
+                    null
+                },
             )
         },
         floatingAction = {
@@ -116,10 +127,11 @@ fun AlbumMetadataScreen(
                     FloatingAction(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .mediaControlSheetPadding(uiState.isMediaItemLoaded)
+                            .mediaControlSheetPadding(uiState.isMediaItemLoaded),
+                        style = PaletteTheme.component.layout.floatingAction,
                     ) {
                         Button(
-                            style = ButtonStyleToken.Primary,
+                            style = PaletteTheme.component.core.button.primary,
                             onClick = {
                                 onSaveClick(
                                     titleState.text.toString(),
@@ -128,11 +140,13 @@ fun AlbumMetadataScreen(
                             },
                             enabled = !uiState.isSaving,
                             modifier = Modifier
-                                .padding(PaletteTheme.spacing.medium),
+                                .padding(PaletteTheme.semantic.dimension.spacing.medium),
                         ) {
                             Text(
                                 text = if (uiState.isSaving) "Saving\u2026" else "Save",
-                                style = PaletteTheme.styles.text.labelLarge,
+                                style = PaletteTheme.component.core.text.labelLarge.copy(
+                                    color = PaletteTheme.semantic.color.onPrimary,
+                                ),
                             )
                         }
                     }
@@ -141,16 +155,24 @@ fun AlbumMetadataScreen(
             }
         },
     ) { innerPadding ->
+        val contentStyle = PaletteTheme.component.layout.metadataContent
         when (uiState) {
-            AlbumMetadataUiState.Loading -> IndeterminateProgressIndicator()
-            AlbumMetadataUiState.Error -> Text("Failed to load album.")
+            AlbumMetadataUiState.Loading -> IndeterminateProgressIndicator(
+                style = PaletteTheme.component.core.progressIndicator,
+            )
+            AlbumMetadataUiState.Error -> Text(
+                text = "Failed to load album.",
+                style = PaletteTheme.component.core.text.bodyMedium,
+            )
             is AlbumMetadataUiState.Loaded -> LoadedContent(
                 state = uiState,
                 titleState = titleState,
                 notesState = notesState,
                 onNavigateToArtistMetadata = onNavigateToArtistMetadata,
                 onNavigateToImageMetadata = onNavigateToImageMetadata,
-                contentPadding = innerPadding,
+                style = contentStyle.copy(
+                    contentPadding = contentStyle.contentPadding.plus(innerPadding),
+                ),
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -164,29 +186,29 @@ private fun LoadedContent(
     notesState: TextFieldState,
     onNavigateToArtistMetadata: (artistId: String) -> Unit,
     onNavigateToImageMetadata: (imageIdValue: String) -> Unit,
-    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    style: MetadataContentStyle = MetadataContentStyle(),
 ) {
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.medium),
-        contentPadding = contentPadding.plus(PaletteTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(style.contentSpacing),
+        contentPadding = style.contentPadding,
         modifier = modifier,
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.small)) {
-                Text("Title", style = PaletteTheme.styles.text.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(style.sectionSpacing)) {
+                Text(text = "Title", style = style.labelStyle)
                 TextField(
                     state = titleState,
-                    textStyle = PaletteTheme.styles.text.bodyMedium,
+                    style = style.textFieldStyle,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
         if (state.album.artists.isNotEmpty()) {
             item {
-                Text("Artists", style = PaletteTheme.styles.text.titleMedium)
+                Text(text = "Artists", style = style.labelStyle)
             }
-            items(state.album.artists, key = { it.id.value }) { artist ->
+            items(items = state.album.artists, key = { it.id.value }) { artist ->
                 ArtistRow(
                     artist = artist,
                     onNavigateToMetadata = { onNavigateToArtistMetadata(artist.id.value) },
@@ -195,9 +217,9 @@ private fun LoadedContent(
         }
         if (state.album.images.isNotEmpty()) {
             item {
-                Text("Images", style = PaletteTheme.styles.text.titleMedium)
+                Text(text = "Images", style = style.labelStyle)
             }
-            items(state.album.images, key = { it.id.value }) { image ->
+            items(items = state.album.images, key = { it.id.value }) { image ->
                 ImageRow(
                     image = image,
                     onNavigateToMetadata = { onNavigateToImageMetadata(image.id.value) },
@@ -205,11 +227,11 @@ private fun LoadedContent(
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(PaletteTheme.spacing.small)) {
-                Text("Notes", style = PaletteTheme.styles.text.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(style.sectionSpacing)) {
+                Text(text = "Notes", style = style.labelStyle)
                 TextField(
                     state = notesState,
-                    textStyle = PaletteTheme.styles.text.bodyMedium,
+                    style = style.textFieldStyle,
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -228,16 +250,16 @@ private fun ArtistRow(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(PaletteTheme.semantic.dimension.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(vertical = PaletteTheme.spacing.small),
+            modifier = Modifier.padding(vertical = PaletteTheme.semantic.dimension.spacing.small),
         ) {
             Text(
                 text = artist.name ?: "Unknown Artist",
-                style = PaletteTheme.styles.text.bodyMedium,
+                style = PaletteTheme.component.core.text.bodyMedium,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Edit \u2192", style = PaletteTheme.styles.text.bodyMedium)
+            Text(text = "Edit \u2192", style = PaletteTheme.component.core.text.bodyMedium)
         }
     }
 }
@@ -252,18 +274,17 @@ private fun ImageRow(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(PaletteTheme.semantic.dimension.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(vertical = PaletteTheme.spacing.small),
+            modifier = Modifier.padding(vertical = PaletteTheme.semantic.dimension.spacing.small),
         ) {
             Text(
                 text = image.uri.toUriString(),
-                style = PaletteTheme.styles.text.bodyMedium,
+                style = PaletteTheme.component.core.text.bodyMedium,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("View \u2192", style = PaletteTheme.styles.text.bodyMedium)
+            Text(text = "View \u2192", style = PaletteTheme.component.core.text.bodyMedium)
         }
     }
 }

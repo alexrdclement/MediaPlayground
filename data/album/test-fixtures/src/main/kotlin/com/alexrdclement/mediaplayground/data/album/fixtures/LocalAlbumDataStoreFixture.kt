@@ -11,9 +11,13 @@ class LocalAlbumDataStoreFixture(
     val localAudioAlbumDataStore: LocalAudioAlbumDataStore get() = trackDataStoreFixture.localAudioAlbumDataStore
     val localTrackDataStore get() = trackDataStoreFixture.localTrackDataStore
 
-    suspend fun putTrack(albumTrack: AlbumTrack, simpleAlbum: SimpleAlbum) =
-        trackDataStoreFixture.putTrack(albumTrack, simpleAlbum)
+    suspend fun putTrack(
+        albumTrack: AlbumTrack,
+        simpleAlbum: SimpleAlbum,
+    ) = trackDataStoreFixture.putTrack(albumTrack, simpleAlbum)
 
-    suspend fun putTracks(albumTracks: List<AlbumTrack>, simpleAlbum: SimpleAlbum) =
-        trackDataStoreFixture.putTracks(albumTracks, simpleAlbum)
+    suspend fun putTracks(
+        albumTracks: List<AlbumTrack>,
+        simpleAlbum: SimpleAlbum,
+    ) = trackDataStoreFixture.putTracks(albumTracks, simpleAlbum)
 }
