@@ -2,35 +2,52 @@ package com.alexrdclement.mediaplayground.database.fakes
 
 import com.alexrdclement.mediaplayground.database.dao.SimpleAlbumDao
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
+import com.alexrdclement.mediaplayground.database.model.CompleteImageAsset
 import com.alexrdclement.mediaplayground.database.model.SimpleAlbum
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 
 class FakeSimpleAlbumDao(
     albumDao: FakeAlbumDao,
+    mediaCollectionDao: FakeMediaCollectionDao,
+    mediaItemDao: FakeMediaItemDao,
     artistDao: FakeArtistDao,
-    imageDao: FakeImageDao,
+    imageDao: FakeImageAssetDao,
     albumArtistDao: FakeAlbumArtistDao,
-    albumImageDao: FakeAlbumImageDao = FakeAlbumImageDao(),
+    mediaItemImageDao: FakeMediaItemImageDao = FakeMediaItemImageDao(),
 ) : SimpleAlbumDao {
 
     val albums = combine(
         albumDao.albums,
+        mediaCollectionDao.mediaCollections,
         artistDao.artists,
-    ) { albums, artists ->
+    ) { albums, mediaCollections, artists ->
         val albumArtists = albumArtistDao.albumArtists
-        albums.map { album ->
-            val albumImageIds = albumImageDao.albumImages
-                .filter { it.albumId == album.id }
-                .map { it.imageId }
+        albums.mapNotNull { album ->
+            val mediaCollection = mediaCollections.find { it.id == album.id }
+                ?: return@mapNotNull null
+            val mediaItem = mediaItemDao.getMediaItem(album.id) ?: return@mapNotNull null
+            val albumImageIds = mediaItemImageDao.crossRefs
+                .filter { it.itemId == album.id }
+                .map { it.imageAssetId }
             SimpleAlbum(
                 album = album,
+                mediaItem = mediaItem,
+                mediaCollection = mediaCollection,
                 artists = artists.filter { artist ->
                     albumArtists.contains(
                         AlbumArtistCrossRef(albumId = album.id, artistId = artist.id),
                     )
                 },
-                images = imageDao.images.value.filter { it.id in albumImageIds },
+                images = imageDao.images.value
+                    .filter { it.id in albumImageIds }
+                    .mapNotNull { imageAsset ->
+                        val mediaAsset = imageDao.mediaAssetDao.mediaAssets[imageAsset.id]
+                            ?: return@mapNotNull null
+                        val imageMediaItem = mediaItemDao.getMediaItemSync(imageAsset.id)
+                            ?: return@mapNotNull null
+                        CompleteImageAsset(imageAsset = imageAsset, mediaItem = imageMediaItem, mediaAsset = mediaAsset)
+                    },
             )
         }
     }
@@ -40,7 +57,7 @@ class FakeSimpleAlbumDao(
         artistId: String,
     ): SimpleAlbum? {
         return albums.firstOrNull()?.find {
-            it.album.title == title && it.artists.any { artist -> artist.id == artistId }
+            it.mediaItem.title == title && it.artists.any { artist -> artist.id == artistId }
         }
     }
 }

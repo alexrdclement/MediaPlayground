@@ -143,7 +143,7 @@ private fun LoadedContent(
         ) {
             item {
                 MediaItemArtwork(
-                    imageUrl = state.imageUrl,
+                    uri = state.imageUri,
                     modifier = Modifier
                         .heightIn(
                             max = with(LocalDensity.current) {
@@ -168,7 +168,7 @@ private fun LoadedContent(
                     onArtistsLongClick = { offset ->
                         state.artists.firstOrNull()?.let { artist ->
                             artistOptionsTouchOffset = offset
-                            artistOptionsItem = Pair(artist.id, artist.name.orEmpty())
+                            artistOptionsItem = Pair(artist.id.value, artist.name.orEmpty())
                         }
                     },
                     style = PaletteTheme.component.media.titleArtistBlock,
@@ -217,6 +217,8 @@ private fun LoadedContent(
                 Box {
                     TrackListItem(
                         track = trackUi.track,
+                        trackNumber = trackUi.trackNumber,
+                        subtitle = trackUi.subtitle,
                         isLoaded = trackUi.isLoaded,
                         isPlayable = trackUi.isPlayable,
                         isPlaying = trackUi.isPlaying,
@@ -233,7 +235,7 @@ private fun LoadedContent(
                         offset = trackOptionsTouchOffset,
                         onDismissRequest = { trackOptionsExpanded = false },
                         onNavigateToMetadata = { onNavigateToTrackMetadata(trackUi.track.id.value) },
-                        onNavigateToDelete = { onNavigateToTrackDelete(trackUi.track.id.value, trackUi.track.name) },
+                        onNavigateToDelete = { onNavigateToTrackDelete(trackUi.track.id.value, trackUi.track.title) },
                     )
                 }
             }
@@ -246,16 +248,18 @@ private fun LoadedContent(
 private fun Preview() {
     PaletteTheme {
         val album = PreviewAlbum1
-        val tracks = album.tracks.mapIndexed { index, track ->
+        val tracks = album.items.mapIndexed { index, albumTrack ->
             TrackUi(
-                track = track,
+                track = albumTrack.track,
+                trackNumber = albumTrack.trackNumber,
+                subtitle = album.artists.joinToString { it.name.orEmpty() },
                 isLoaded = index == 1,
                 isPlaying = index == 1,
                 isPlayable = true,
             )
         }
         val uiState = AlbumUiState.Success(
-            imageUrl = null,
+            imageUri = null,
             title = album.title,
             artists = album.artists,
             tracks = tracks,

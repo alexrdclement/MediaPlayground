@@ -31,15 +31,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alexrdclement.mediaplayground.media.model.MediaItem
-import com.alexrdclement.mediaplayground.media.model.SimpleArtist
-import com.alexrdclement.mediaplayground.media.model.SimpleTrack
-import com.alexrdclement.mediaplayground.media.model.thumbnailImageUrl
+import com.alexrdclement.mediaplayground.media.model.Track
+import com.alexrdclement.mediaplayground.media.model.thumbnailImageUri
+import com.alexrdclement.mediaplayground.media.model.toKotlinDuration
 import com.alexrdclement.mediaplayground.ui.components.MediaItemArtwork
 import com.alexrdclement.mediaplayground.ui.model.MediaItemUi
 import com.alexrdclement.mediaplayground.ui.theme.component.media.trackListItem
-import com.alexrdclement.mediaplayground.ui.util.PreviewSimpleTrack1
 import com.alexrdclement.mediaplayground.ui.util.PreviewTrack1
-import com.alexrdclement.mediaplayground.ui.util.artistNamesOrDefault
 import com.alexrdclement.mediaplayground.ui.util.formatShort
 import com.embarrasdf.palette.components.core.Surface
 import com.embarrasdf.palette.components.core.SurfaceStyle
@@ -70,7 +68,9 @@ data class TrackListItemStyle(
  */
 @Composable
 fun TrackListItem(
-    track: SimpleTrack,
+    track: Track,
+    trackNumber: Int?,
+    subtitle: String,
     isLoaded: Boolean,
     isPlayable: Boolean,
     isPlaying: Boolean,
@@ -81,9 +81,9 @@ fun TrackListItem(
     onLongClick: ((Offset) -> Unit)? = null,
 ) {
     TrackListItem(
-        title = track.name,
-        artists = track.artists,
-        duration = track.duration,
+        title = track.title,
+        subtitle = subtitle,
+        duration = track.duration.toKotlinDuration(),
         isLoaded = isLoaded,
         isPlayable = isPlayable,
         isPlaying = isPlaying,
@@ -94,7 +94,7 @@ fun TrackListItem(
         onLongClick = onLongClick,
         leadingContent = {
             Text(
-                text = track.trackNumber.toString(),
+                text = trackNumber?.toString().orEmpty(),
                 style = style.trackNumberStyle,
             )
         },
@@ -115,6 +115,7 @@ fun TrackListItem(
 ) {
     TrackListItem(
         item = item.mediaItem,
+        subtitle = item.subtitle,
         isLoaded = item.isLoaded,
         isPlayable = item.isPlayable,
         isPlaying = item.isPlaying,
@@ -132,6 +133,7 @@ fun TrackListItem(
 @Composable
 fun TrackListItem(
     item: MediaItem,
+    subtitle: String,
     isLoaded: Boolean,
     isPlayable: Boolean,
     isPlaying: Boolean,
@@ -143,8 +145,8 @@ fun TrackListItem(
 ) {
     TrackListItem(
         title = item.title,
-        artists = item.artists,
-        duration = item.duration,
+        subtitle = subtitle,
+        duration = item.duration.toKotlinDuration(),
         isLoaded = isLoaded,
         isPlayable = isPlayable,
         isPlaying = isPlaying,
@@ -155,7 +157,7 @@ fun TrackListItem(
         onLongClick = onLongClick,
         leadingContent = {
             MediaItemArtwork(
-                imageUrl = item.thumbnailImageUrl,
+                uri = item.thumbnailImageUri,
                 modifier = Modifier
                     .aspectRatio(1f)
                     .fillMaxSize(),
@@ -167,7 +169,7 @@ fun TrackListItem(
 @Composable
 private fun TrackListItem(
     title: String,
-    artists: List<SimpleArtist>,
+    subtitle: String,
     duration: Duration,
     isLoaded: Boolean,
     isPlayable: Boolean,
@@ -235,7 +237,7 @@ private fun TrackListItem(
                         .basicMarquee(),
                 )
                 Text(
-                    text = artistNamesOrDefault(artists),
+                    text = subtitle,
                     style = style.artistStyle,
                     maxLines = 1,
                     modifier = Modifier
@@ -258,7 +260,9 @@ private fun TrackListItem(
 private fun TrackPreview() {
     PaletteTheme {
         TrackListItem(
-            track = PreviewSimpleTrack1,
+            track = PreviewTrack1,
+            trackNumber = 1,
+            subtitle = "",
             isLoaded = true,
             isPlayable = false,
             isPlaying = false,
@@ -275,6 +279,7 @@ private fun MediaItemNotLoadedPreview() {
     PaletteTheme {
         TrackListItem(
             item = PreviewTrack1,
+            subtitle = "",
             isLoaded = false,
             isPlayable = false,
             isPlaying = false,
@@ -291,6 +296,7 @@ private fun MediaItemLoadedPreview() {
     PaletteTheme {
         TrackListItem(
             item = PreviewTrack1,
+            subtitle = "",
             isLoaded = true,
             isPlayable = false,
             isPlaying = false,

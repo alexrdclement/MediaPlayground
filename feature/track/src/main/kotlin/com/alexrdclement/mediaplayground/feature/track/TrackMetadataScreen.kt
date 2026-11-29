@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -22,10 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alexrdclement.mediaplayground.media.model.SimpleArtist
+import com.alexrdclement.mediaplayground.media.model.Artist
+import com.alexrdclement.mediaplayground.media.model.AudioItem
 import com.alexrdclement.mediaplayground.media.model.TrackId
 import com.alexrdclement.mediaplayground.ui.components.metadata.MetadataContentStyle
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPadding
@@ -80,7 +79,7 @@ fun TrackMetadataScreen(
 fun TrackMetadataScreen(
     uiState: TrackMetadataUiState,
     onNavigateBack: () -> Unit,
-    onSaveClick: (title: String, trackNumber: Int?, notes: String?) -> Unit,
+    onSaveClick: (title: String, notes: String?) -> Unit,
     modifier: Modifier = Modifier,
     onNavigateToDelete: (displayName: String) -> Unit = {},
     onNavigateToArtistMetadata: (artistId: String) -> Unit = {},
@@ -88,9 +87,6 @@ fun TrackMetadataScreen(
     val loadedTrack = (uiState as? TrackMetadataUiState.Loaded)?.track
     val titleState = remember(loadedTrack?.id) {
         TextFieldState(initialText = loadedTrack?.title.orEmpty())
-    }
-    val trackNumberState = remember(loadedTrack?.id) {
-        TextFieldState(initialText = loadedTrack?.trackNumber?.toString().orEmpty())
     }
     val notesState = remember(loadedTrack?.id) {
         TextFieldState(initialText = loadedTrack?.notes.orEmpty())
@@ -136,7 +132,6 @@ fun TrackMetadataScreen(
                             onClick = {
                                 onSaveClick(
                                     titleState.text.toString(),
-                                    trackNumberState.text.toString().toIntOrNull(),
                                     notesState.text.toString().ifBlank { null },
                                 )
                             },
@@ -169,7 +164,6 @@ fun TrackMetadataScreen(
             is TrackMetadataUiState.Loaded -> LoadedContent(
                 state = uiState,
                 titleState = titleState,
-                trackNumberState = trackNumberState,
                 notesState = notesState,
                 onNavigateToArtistMetadata = onNavigateToArtistMetadata,
                 style = contentStyle.copy(
@@ -185,7 +179,6 @@ fun TrackMetadataScreen(
 private fun LoadedContent(
     state: TrackMetadataUiState.Loaded,
     titleState: TextFieldState,
-    trackNumberState: TextFieldState,
     notesState: TextFieldState,
     onNavigateToArtistMetadata: (artistId: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -206,25 +199,15 @@ private fun LoadedContent(
                 )
             }
         }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(style.sectionSpacing)) {
-                Text(text = "Track Number", style = style.labelStyle)
-                TextField(
-                    state = trackNumberState,
-                    style = style.textFieldStyle,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        if (state.track.artists.isNotEmpty()) {
+        val trackArtists = (state.track as? AudioItem)?.artists.orEmpty()
+        if (trackArtists.isNotEmpty()) {
             item {
                 Text(text = "Artists", style = style.labelStyle)
             }
-            items(items = state.track.artists, key = { it.id }) { artist ->
+            items(items = trackArtists, key = { it.id.value }) { artist ->
                 ArtistRow(
                     artist = artist,
-                    onNavigateToMetadata = { onNavigateToArtistMetadata(artist.id) },
+                    onNavigateToMetadata = { onNavigateToArtistMetadata(artist.id.value) },
                 )
             }
         }
@@ -244,7 +227,7 @@ private fun LoadedContent(
 
 @Composable
 private fun ArtistRow(
-    artist: SimpleArtist,
+    artist: Artist,
     onNavigateToMetadata: () -> Unit,
 ) {
     Surface(
@@ -278,7 +261,7 @@ private fun Preview() {
                 track = PreviewTrack1,
             ),
             onNavigateBack = {},
-            onSaveClick = { _, _, _ -> },
+            onSaveClick = { _, _ -> },
         )
     }
 }

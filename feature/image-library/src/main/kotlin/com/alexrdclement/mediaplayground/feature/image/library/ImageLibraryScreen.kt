@@ -37,8 +37,8 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.alexrdclement.mediaplayground.feature.image.library.theme.component.media.imageGrid
 import com.alexrdclement.mediaplayground.feature.image.library.theme.component.media.imageLibraryEmptyContent
 import com.alexrdclement.mediaplayground.media.model.Image
-import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.ui.components.MediaItemArtwork
+import com.alexrdclement.mediaplayground.ui.util.PreviewImage1
 import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.ButtonStyle
 import com.embarrasdf.palette.components.core.Text
@@ -194,7 +194,7 @@ private fun ImageGrid(
             var touchOffset by remember { mutableStateOf(Offset.Zero) }
             Box {
                 MediaItemArtwork(
-                    imageUrl = image.uri,
+                    uri = image.uri,
                     modifier = Modifier
                         .pointerInput(Unit) {
                             awaitEachGesture {
@@ -213,7 +213,7 @@ private fun ImageGrid(
                     offset = touchOffset,
                     onDismissRequest = { dropdownExpanded = false },
                     onNavigateToMetadata = { onNavigateToImageMetadata(image.id.value) },
-                    onNavigateToDelete = { onNavigateToImageDelete(image.id.value, image.uri) },
+                    onNavigateToDelete = { onNavigateToImageDelete(image.id.value, image.uri.toUriString()) },
                 )
             }
         }
@@ -235,10 +235,9 @@ private fun EmptyPreview() {
 @Composable
 private fun ContentPreview() {
     PaletteTheme {
-        val image = Image(id = ImageId("1"), uri = "file:/images/1.jpg")
         ImageLibraryScreen(
             uiState = ImageLibraryUiState.Content(
-                images = flowOf(PagingData.from(listOf(image))),
+                images = flowOf(PagingData.from(listOf(PreviewImage1))),
             ),
             onImportClick = {},
         )

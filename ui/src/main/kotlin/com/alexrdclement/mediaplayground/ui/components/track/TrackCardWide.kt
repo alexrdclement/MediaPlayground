@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.alexrdclement.mediaplayground.media.model.Track
-import com.alexrdclement.mediaplayground.media.model.thumbnailImageUrl
+import com.alexrdclement.mediaplayground.media.model.AudioItem
+import com.alexrdclement.mediaplayground.media.model.thumbnailImageUri
 import com.alexrdclement.mediaplayground.ui.components.MediaItemArtwork
 import com.alexrdclement.mediaplayground.ui.theme.component.media.trackCardWide
 import com.alexrdclement.mediaplayground.ui.util.PreviewTrack1
@@ -47,11 +47,11 @@ data class TrackCardWideStyle(
 
 @Composable
 fun TrackCardWide(
-    track: Track,
+    track: AudioItem,
     onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: TrackCardWideStyle = TrackCardWideStyle(),
-    isEnabled: Boolean = remember(track) { track.uri != null },
+    isEnabled: Boolean = remember(track) { track.isPlayable },
 ) {
     Surface(
         modifier = modifier,
@@ -68,7 +68,7 @@ fun TrackCardWide(
                 modifier = Modifier.size(style.artworkSize),
             ) {
                 MediaItemArtwork(
-                    imageUrl = track.thumbnailImageUrl,
+                    uri = track.thumbnailImageUri,
                     isEnabled = isEnabled,
                     modifier = Modifier
                         .aspectRatio(1f)
@@ -86,8 +86,10 @@ fun TrackCardWide(
                 horizontalAlignment = Alignment.Start,
             ) {
                 Text(text = track.title, style = style.titleStyle)
-                Text(text = artistNamesOrDefault(track.artists), style = style.artistStyle)
-                Text(text = track.simpleAlbum.name, style = style.albumStyle)
+                val artistText = artistNamesOrDefault(track.artists)
+                if (artistText.isNotEmpty()) {
+                    Text(text = artistText, style = style.artistStyle)
+                }
             }
         }
     }

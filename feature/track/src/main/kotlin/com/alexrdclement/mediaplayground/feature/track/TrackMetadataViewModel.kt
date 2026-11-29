@@ -79,7 +79,6 @@ class TrackMetadataViewModel(
 
     fun onSaveClick(
         title: String,
-        trackNumber: Int?,
         notes: String?,
     ) {
         if (isSaving.value) return
@@ -87,7 +86,6 @@ class TrackMetadataViewModel(
         viewModelScope.launch {
             try {
                 trackRepository.updateTrackTitle(id = trackId, title = title)
-                trackRepository.updateTrackNumber(id = trackId, trackNumber = trackNumber)
                 trackRepository.updateTrackNotes(id = trackId, notes = notes)
                 savedEvent.fire()
             } finally {

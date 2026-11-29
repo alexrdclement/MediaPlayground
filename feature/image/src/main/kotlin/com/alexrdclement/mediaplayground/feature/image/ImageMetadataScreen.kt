@@ -20,12 +20,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alexrdclement.mediaplayground.media.model.Image
 import com.alexrdclement.mediaplayground.media.model.ImageId
 import com.alexrdclement.mediaplayground.ui.components.MediaItemArtwork
 import com.alexrdclement.mediaplayground.ui.components.metadata.MetadataContentStyle
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPadding
 import com.alexrdclement.mediaplayground.ui.theme.component.layout.metadataContent
+import com.alexrdclement.mediaplayground.ui.util.PreviewImage1
 import com.embarrasdf.palette.components.core.Button
 import com.embarrasdf.palette.components.core.IndeterminateProgressIndicator
 import com.embarrasdf.palette.components.core.Text
@@ -92,7 +92,7 @@ fun ImageMetadataScreen(
                     {
                         Button(
                             style = PaletteTheme.component.core.button.secondary,
-                            onClick = { onNavigateToDelete(uiState.image.uri) },
+                            onClick = { onNavigateToDelete(uiState.image.uri.toUriString()) },
                         ) {
                             Text(
                                 text = "Delete",
@@ -183,22 +183,18 @@ private fun LoadedContent(
     ) {
         item {
             MediaItemArtwork(
-                imageUrl = state.image.uri,
+                uri = state.image.uri,
                 modifier = Modifier
                     .fillMaxWidth(),
             )
         }
         item {
-            MetadataField(label = "URI", value = state.image.uri)
+            MetadataField(label = "URI", value = state.image.uri.toUriString())
         }
         item {
             MetadataField(
                 label = "Dimensions",
-                value = if (state.image.widthPx != null && state.image.heightPx != null) {
-                    "${state.image.widthPx} \u00d7 ${state.image.heightPx}"
-                } else {
-                    null
-                },
+                value = "${state.image.widthPx} \u00d7 ${state.image.heightPx}",
             )
         }
         item {
@@ -247,7 +243,7 @@ private fun Preview() {
     PaletteTheme {
         ImageMetadataScreen(
             uiState = ImageMetadataUiState.Loaded(
-                image = Image(id = ImageId("1"), uri = "file:/images/1.jpg"),
+                image = PreviewImage1,
             ),
             onNavigateBack = {},
             onSaveClick = {},

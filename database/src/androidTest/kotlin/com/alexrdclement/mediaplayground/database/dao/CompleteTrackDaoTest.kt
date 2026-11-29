@@ -7,6 +7,8 @@ import com.alexrdclement.mediaplayground.database.MediaPlaygroundDatabase
 import com.alexrdclement.mediaplayground.database.fakes.FakeCompleteTrack1
 import com.alexrdclement.mediaplayground.database.model.AlbumArtistCrossRef
 import com.alexrdclement.mediaplayground.database.model.CompleteTrack
+import com.alexrdclement.mediaplayground.database.model.MediaItemImageCrossRef
+import com.alexrdclement.mediaplayground.database.model.TrackClipCrossRef
 import com.alexrdclement.mediaplayground.database.model.id
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -18,11 +20,20 @@ class CompleteTrackDaoTest {
 
     private lateinit var db: MediaPlaygroundDatabase
     private lateinit var albumDao: AlbumDao
+    private lateinit var mediaCollectionDao: MediaCollectionDao
+    private lateinit var albumTrackDao: AlbumTrackDao
     private lateinit var artistDao: ArtistDao
     private lateinit var albumArtistDao: AlbumArtistDao
-    private lateinit var imageDao: ImageDao
+    private lateinit var mediaItemImageDao: MediaItemImageDao
+    private lateinit var imageAssetDao: ImageAssetDao
     private lateinit var trackDao: TrackDao
+    private lateinit var audioAssetDao: AudioAssetDao
+    private lateinit var clipDao: ClipDao
+    private lateinit var trackClipDao: TrackClipDao
     private lateinit var completeTrackDao: CompleteTrackDao
+    private lateinit var mediaAssetDao: MediaAssetDao
+    private lateinit var mediaItemDao: MediaItemDao
+    private lateinit var audioClipDao: AudioClipDao
 
     @Before
     fun create() {
@@ -31,11 +42,20 @@ class CompleteTrackDaoTest {
             .inMemoryDatabaseBuilder(context, MediaPlaygroundDatabase::class.java)
             .build()
         albumDao = db.albumDao()
+        mediaCollectionDao = db.mediaCollectionDao()
+        albumTrackDao = db.albumTrackDao()
         artistDao = db.artistDao()
         albumArtistDao = db.albumArtistDao()
-        imageDao = db.imageDao()
+        mediaItemImageDao = db.mediaItemImageDao()
+        imageAssetDao = db.imageAssetDao()
         trackDao = db.trackDao()
+        audioAssetDao = db.audioAssetDao()
+        clipDao = db.clipDao()
+        trackClipDao = db.trackClipDao()
         completeTrackDao = db.completeTrackDao()
+        mediaAssetDao = db.mediaAssetDao()
+        mediaItemDao = db.mediaItemDao()
+        audioClipDao = db.audioClipDao()
     }
 
     @After
@@ -44,17 +64,47 @@ class CompleteTrackDaoTest {
     }
 
     private suspend fun insertCompleteTrack(completeTrack: CompleteTrack) {
-        val albumArtists = completeTrack.artists.map { artist ->
-            AlbumArtistCrossRef(
-                albumId = completeTrack.album.id,
-                artistId = artist.id,
+        mediaItemDao.insert(completeTrack.mediaItem)
+        mediaCollectionDao.insert(completeTrack.mediaCollection)
+        trackDao.insert(completeTrack.track)
+        for (albumRef in completeTrack.albumRefs) {
+            val simpleAlbum = albumRef.simpleAlbum
+            mediaItemDao.insert(simpleAlbum.mediaItem)
+            mediaCollectionDao.insert(simpleAlbum.mediaCollection)
+            albumDao.insert(simpleAlbum.album)
+            artistDao.insert(*simpleAlbum.artists.toTypedArray())
+            val albumArtists = simpleAlbum.artists.map { artist ->
+                AlbumArtistCrossRef(albumId = simpleAlbum.album.id, artistId = artist.id)
+            }
+            albumArtistDao.insert(*albumArtists.toTypedArray())
+            for (completeImage in simpleAlbum.images) {
+                mediaItemDao.insert(completeImage.mediaItem)
+                mediaAssetDao.insert(completeImage.mediaAsset)
+                imageAssetDao.insert(completeImage.imageAsset)
+                mediaItemImageDao.insert(
+                    MediaItemImageCrossRef(itemId = simpleAlbum.album.id, imageAssetId = completeImage.imageAsset.id),
+                )
+            }
+            albumTrackDao.insert(albumRef.albumTrackCrossRef)
+        }
+        for (completeTrackClip in completeTrack.clips) {
+            val completeAudioClip = completeTrackClip.completeAudioClip
+            mediaItemDao.insert(completeAudioClip.assetMediaItem, completeAudioClip.clipMediaItem)
+            mediaAssetDao.insert(completeAudioClip.mediaAsset)
+            audioAssetDao.insert(completeAudioClip.audioAsset)
+            clipDao.insert(completeAudioClip.clip)
+            audioClipDao.insert(completeAudioClip.audioClip)
+            trackClipDao.insert(
+                TrackClipCrossRef(
+                    id = completeTrackClip.trackClipCrossRef.id,
+                    trackId = completeTrack.track.id,
+                    clipId = completeTrackClip.completeAudioClip.clip.id,
+                    startSampleInTrack = completeTrackClip.trackClipCrossRef.startSampleInTrack,
+                    createdAt = completeTrackClip.trackClipCrossRef.createdAt,
+                    modifiedAt = completeTrackClip.trackClipCrossRef.modifiedAt,
+                ),
             )
         }
-        albumDao.insert(completeTrack.album)
-        artistDao.insert(*completeTrack.artists.toTypedArray())
-        albumArtistDao.insert(*albumArtists.toTypedArray())
-        imageDao.insert(*completeTrack.images.toTypedArray())
-        trackDao.insert(completeTrack.track)
     }
 
     @Test

@@ -59,7 +59,7 @@ class PlaylistStateImpl @Inject constructor(
 
         return timelineIds.flatMapLatest { ids ->
             if (ids.isEmpty()) {
-                flowOf(emptyList())
+                flowOf(emptyList<MediaItem>())
             } else {
                 combine(ids.map { mediaItemRepository.getMediaItemFlow(it) }) { items ->
                     items.filterNotNull()

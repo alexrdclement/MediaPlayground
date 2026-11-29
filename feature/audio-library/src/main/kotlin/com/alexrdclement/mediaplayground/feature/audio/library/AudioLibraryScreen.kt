@@ -27,9 +27,13 @@ import com.alexrdclement.mediaplayground.feature.audio.library.content.local.Loc
 import com.alexrdclement.mediaplayground.feature.audio.library.content.local.LocalContentState
 import com.alexrdclement.mediaplayground.feature.audio.library.content.local.LocalContentStyle
 import com.alexrdclement.mediaplayground.feature.audio.library.theme.component.media.contentReady
-import com.alexrdclement.mediaplayground.media.model.Album
+import com.alexrdclement.mediaplayground.media.model.AlbumTrack
+import com.alexrdclement.mediaplayground.media.model.AudioAlbum
+import com.alexrdclement.mediaplayground.media.model.Clip
+import com.alexrdclement.mediaplayground.media.model.MediaAsset
 import com.alexrdclement.mediaplayground.media.model.MediaItem
 import com.alexrdclement.mediaplayground.media.model.Track
+import com.alexrdclement.mediaplayground.media.model.TrackClip
 import com.alexrdclement.mediaplayground.ui.constants.mediaControlSheetPadding
 import com.alexrdclement.mediaplayground.ui.model.MediaItemUi
 import com.alexrdclement.mediaplayground.ui.util.PreviewAlbumsUi1
@@ -47,7 +51,7 @@ private const val MediaPickerAudioMimeType = "audio/*"
 @Composable
 fun AudioLibraryScreen(
     onNavigateToPlayer: (MediaItem) -> Unit,
-    onNavigateToAlbum: (Album) -> Unit,
+    onNavigateToAlbum: (AudioAlbum) -> Unit,
     onNavigateToAlbumMetadata: (albumIdValue: String) -> Unit = {},
     onNavigateToAlbumDelete: (albumId: String, displayName: String) -> Unit = { _, _ -> },
     onNavigateToTrackMetadata: (trackIdValue: String) -> Unit = {},
@@ -69,7 +73,7 @@ fun AudioLibraryScreen(
             viewModel.onItemClick(mediaItemUi)
 
             when (val mediaItem = mediaItemUi.mediaItem) {
-                is Album -> {
+                is AudioAlbum -> {
                     onNavigateToAlbum(mediaItem)
                 }
                 is Track -> {
@@ -77,6 +81,10 @@ fun AudioLibraryScreen(
                         onNavigateToPlayer(mediaItem)
                     }
                 }
+                is AlbumTrack -> Unit
+                is Clip -> Unit
+                is TrackClip<*> -> Unit
+                is MediaAsset -> Unit
             }
         },
         onItemPlayPauseClick = viewModel::onPlayPauseClick,
